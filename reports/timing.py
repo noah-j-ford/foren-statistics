@@ -99,7 +99,7 @@ def progress(iterable, total=None):
 
 def get_profiler_stats():
     # command prompt: python -m cProfile -o run_11_26_26.prof main.py
-    profile_path = r"C:\Users\noahj\Desktop\Forensics\Code\foren-statistics\run_11_26_26.prof"
+    profile_path = r"C:\Users\noahj\Desktop\Forensics\Code\foren-statistics\run_11_27_26.prof"
     
     p = pstats.Stats(profile_path).sort_stats("cumulative")
     rows = []
@@ -119,23 +119,3 @@ def get_profiler_stats():
     df = pd.DataFrame(rows).sort_values(by="cumtime", ascending=False)
     
     df.to_excel("Profile Times.xlsx", index=False)
-    
-    
-# %%
-# total = 27.71727160003502
-# pcts = {"clean results": 0.5926439000031678, 
-# "parse results": 0.4203191999986302,
-#  "competitor stats": 4.688294400002633, 
-#  "school stats": 0.3988400000016554, 
-#  "tournament stats": 0.11144310000236146,
-#   "parse sections": 0.6916168000025209,
-#    "attach sections to entries": 3.309597200001008,
-#     "sections by judge": 9.477146400000493,
-#      "stats by judge": 0.9839353999996092, 
-#      "h2hs": 10.902149000001373, 
-#      "elo sections by room": 0.42336100000102306, 
-# "run elo": 8.38860850000492, 
-# "depth chart": 0.18653940000513103}
-
-# for st, val in pcts.items():
-#     print(round(val/total, 4), st)
