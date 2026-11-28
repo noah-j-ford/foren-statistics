@@ -139,28 +139,27 @@ def clean_judge_expanded(df):
     return df
 
 #### Judge Evaluation Functions
-def calculate_accuracy_score(result, exp=1):
-    value = 0
-    before = 0
-    for x in result:
-        if pd.notna(x):
-            value += (abs(before - x)**exp)
-            before = x
-    return value
+def sum_rank_gaps(result, exp=1):
+    total = 0
+    a = result[0]
+    for b in result[1:]:
+        if pd.notna(b):
+            total += (abs(a - b)**exp)
+            a = b
+    return total
 
 def reorder_judge_ranks(judge_ranks, consensus):
     judge_temp = {}
     for i, judge_rank in enumerate(judge_ranks):
         judge_temp[judge_rank] = consensus.to_list()[i]
     sorted_judge_ranks = dict(sorted(judge_temp.items())) #Sorts according to correct values
-
     judge_ranks = list(sorted_judge_ranks.values())
     return judge_ranks
 
-def get_accuracy_score(judge_ranks, consensus, exp=1):
-    consensus_value = calculate_accuracy_score(consensus.sort_values(), exp)
-    judge_value = calculate_accuracy_score(judge_ranks, exp)
-    accuracy_score = judge_value - consensus_value
+def calculate_accuracy_score(judge_ranks, consensus, exp=1):
+    consensus_gaps = sum_rank_gaps(consensus.sort_values(), exp)
+    judge_gaps = sum_rank_gaps(judge_ranks, exp)
+    accuracy_score = judge_gaps - consensus_gaps
     return accuracy_score
     
 def evaluate_judges(df):
@@ -175,8 +174,8 @@ def evaluate_judges(df):
         else:
             consensus = None
         judge_ranks = reorder_judge_ranks(judge_ranks, consensus)
-        raw_score = get_accuracy_score(judge_ranks, consensus)
-        squared_score = get_accuracy_score(judge_ranks, consensus, exp=2)
+        raw_score = calculate_accuracy_score(judge_ranks, consensus)
+        squared_score = calculate_accuracy_score(judge_ranks, consensus, exp=2)
         judge_scores['Score'].append(raw_score)
         judge_scores['Squared'].append(squared_score)
     df['Score'] = judge_scores['Score']
