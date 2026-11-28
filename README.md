@@ -6,7 +6,7 @@ A Python pipeline that parses Speechwire tournament results for Nebraska forensi
 
 This program has become somewhat of an exquisite corpse; it was one of the first major projects I began as a college student in data science classes circa 2022. Over the past five years, I have glommed on more features, revised past implementations, and completely rewrote the full program structure over the course of 2026 to raise the overall quality of the product. That being said, there are still many remnants of my novice programmer decisions, including inefficient edge-case handling with manual brute-force solutions tacked onto massive conditional trees that could be much more modular in the future... but it works. 
 
-My current goals are to continue streamlining the code and removing hyper-specific statistics I have never utilized over many years and only coded in the first place just because I could. The program takes around 10 minutes to run on the complete 2025-2026 season data (28 tournaments) and I am looking to reduce that number.
+My current goals are to continue streamlining the code and removing hyper-specific statistics I have never utilized over many years and only coded in the first place just because I could. The program takes around 10 minutes to run on the complete 2025-2026 season data (29 tournaments) and I am looking to reduce that number. (Update: that "10 minutes" is when profiling it, it was actually around 6 minutes. It's down below 5 minutes now)
 
 ## Pipeline
 
@@ -15,8 +15,9 @@ Raw Speechwire exports go in; standardized Excel workbooks come out. Each stage 
 1. **Parse results** (`parsing/results.py`): cleans raw round-by-round results into Results by Entry.xlsx
 2. **Parse sections** (`parsing/sections.py`): cleans section assignments into Sections by Room.xlsx and Sections by Judge.xlsx
 3. **Attach sections** (`parsing/attach_sections.py`): adds section, section-size, and judge data to Results by Entry.xlsx
-4. **Compute stats** (`stats/`): competitor, school, tournament, judge, head-to-head, and Elo statistics
-5. **Build the depth chart** (`stats/depthchart.py`): combines the statistics into the team depth chart
+4. **Compute stats** (`stats/`): competitor, school, tournament, and judge statistics
+5. **Elo simulations** (`stats/h2h.py`, `stats/elo.py`): head-to-head matchups and Elo statistics
+6. **Build the depth chart** (`stats/depthchart.py`): combines the statistics into the team depth chart
 
 The entry point is `main.py` (fka `update_forensics.py`), which runs the full pipeline.
 
@@ -34,7 +35,7 @@ foren-statistics/
 │   ├── results.py                # Speechwire "Print Results" page → starts Results by Entry.xlsx
 │   ├── sections.py               # Speechwire "Print List-style Schematics" page → Sections by Judge.xlsx, Sections by Room.xlsx
 │   ├── attach_sections.py        # completes Results by Entry.xlsx (section, section size, and judge data added)
-│   └── corrections.py            # one-off manual fixes (semifinal handling, manual corrections)
+│   └── edgecases.py              # one-off manual fixes (semifinal handling, manual corrections)
 │
 ├── stats/                     # canonical tables → statistics, ratings, outputs
 │   ├── competitors.py            # Stats by Competitor.xlsx
