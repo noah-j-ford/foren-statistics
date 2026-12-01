@@ -1,10 +1,15 @@
+"""
+Catch-all for edge cases that clutter the main pipeline. Primarily handling of tournaments with
+separate elimination round tables when having semifinals (LSW), five-judge finals (LSW), Duo and 
+Duet appearing at the same tournament (LSW), and also a manual update for 25-26 nat quals info semis
+"""
+
 import pandas as pd
 import numpy as np
 from config import YEAR
 import utils as util
 
 
-#### LSW Bullshit
 def process_df_finals(df):
     df_finals = pd.DataFrame()
     df = util.drop_headers(df, 'Final round')
