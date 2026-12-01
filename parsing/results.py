@@ -14,6 +14,7 @@ It knows about Speechwire's quirks — the multi-tournament format, flighted rou
 LSW's weird DUO structure, OID's special casing — 
 but it doesn't know anything about statistics.
 """
+
 import warnings
 import pandas as pd
 import numpy as np
@@ -36,6 +37,7 @@ def division_text_in_prelim_column(df):
         return True
     return False
 
+
 def insert_div_column(df):
     new_df = pd.DataFrame()
     for event_name, df_event in df.groupby('Event'):
@@ -57,6 +59,7 @@ def insert_div_column(df):
             df_event = util.move_column(df_event, 'Division', 3)            
         new_df = pd.concat([new_df, df_event], axis=0)
     return new_df
+
 
 def push_div_column_for_group_events(df):
     """
@@ -97,6 +100,7 @@ def push_div_column_for_group_events(df):
     df = pd.concat([df_data, df_metadata], axis=1)
     return df
 
+
 def check_event_for_division_header(df, i, division_header):    
     # i = tournament name header
     # i + 1 = event name header
@@ -108,6 +112,7 @@ def check_event_for_division_header(df, i, division_header):
         division_header = 'other event' # another event has 'Division' in it (but not the first)
     return division_header
 
+
 def locate_division_header(df, tournament_name):
     division_header = None
     for i, row in df.iterrows():
@@ -116,6 +121,7 @@ def locate_division_header(df, tournament_name):
             if division_header is not None:
                 break
     return division_header
+
 
 def flatten_raw_dataframe(df, sheet):
     tournament_name = df[0][0]
@@ -153,7 +159,6 @@ def flatten_raw_dataframe(df, sheet):
         df = edg.attach_elim_data(df, df_finals, df_semis)
     return df
 
-
 # =============================================================================
 #### Flattened form to canonical table
 # =============================================================================
@@ -172,6 +177,7 @@ def pull_out_div_from_prelims(df):
     df.iloc[mask, division_index] = df.iloc[mask, prelims_index]  # Move "foo" or "bar" into the last column
     return df
 
+
 def push_div_column_for_group_events_secondary(df):
     if len(df['Division'].value_counts()) > 3: #There's more than 'Novice','Varsity',NaN
         for event_name in ['DUO','OID','Duet']: 
@@ -182,6 +188,7 @@ def push_div_column_for_group_events_secondary(df):
                 #Shift() shifts by 1 automatically, specify axis=1 for the column rather than creating blank row
                 #'5' is the index (column) where Division sits at (the 6th, 0-indexed)
     return df    
+
 
 def add_blank_columns(df):
     for column in (['Division', 'Opps.', 'Opp. Avg', 'S1', 'S2', 'S3', 'Cume_S', 
@@ -201,6 +208,7 @@ def add_blank_columns(df):
                     df = pull_out_div_from_prelims(df)
     return df
 
+
 def split_ranks_string_to_list(x):
     """123->[1,2,3]; 12->[1,2,np.nan]; 1->[1,np.nan, np.nan]; etc."""
     ranks = [np.nan, np.nan, np.nan, np.nan, np.nan, np.nan]
@@ -209,7 +217,8 @@ def split_ranks_string_to_list(x):
         if len(x) > 6:
             print(x, len(x)) # For debugging purposes
     return ranks
-  
+
+
 def handle_flighted_tournaments(df):
     df['PrelimsA'] = df['PrelimsA'].astype('str')
     df['PrelimsB'] = df['PrelimsB'].astype('str')
@@ -221,6 +230,7 @@ def handle_flighted_tournaments(df):
     df.drop(['PrelimsA','PrelimsB','PrelimRanks'],axis=1,inplace=True)
     return df
 
+
 def handle_nat_quals(df):
     df['PrelimRanks'] = df['PrelimsA'] + ', ' + df['PrelimsB'] + ', ' + df['PrelimsC']
     df['PrelimRanks'] = df['PrelimRanks'].str.replace(', ','')
@@ -228,6 +238,7 @@ def handle_nat_quals(df):
     for i in range(6):
         df[f'P{i+1}'] = df['PrelimRanks'].apply(lambda x: x[i]).astype(int,errors='ignore')
     return df
+
 
 def handle_two_ranks(df):
     if df.dtypes['PrelimsA'].name == 'int64' and df.dtypes['PrelimsB'].name == 'int64':
@@ -237,6 +248,7 @@ def handle_two_ranks(df):
     else:
         df = handle_flighted_tournaments(df)
     return df
+
 
 def clean_ranks_down_to_integers(x):
     if type(x) == int or type(x) == float: #It's "1" or nan
@@ -253,6 +265,7 @@ def clean_ranks_down_to_integers(x):
     if '(' in x: #It's "1 (50)"
         x = int(x[0]) #"1 (50)" -> 1
         return x
+
 
 def define_prelim_rank_columns(df):        
     #3 rounds, 'division' column
@@ -291,6 +304,7 @@ def define_prelim_rank_columns(df):
         
     return df
 
+
 def drop_irrelevant_columns(df):
     for column in ['Spkr.', 'Opp. Avg..1', 'Prelim', '1s', 'Finals.1', 'Playoff', 
                    'Spkr..1', 'Prelim.1', 'Drop B/W']:
@@ -299,6 +313,7 @@ def drop_irrelevant_columns(df):
         except KeyError:
             pass
     return df
+
 
 def move_columns(df):
     column_dict = {'Div':5, 'P1':6, 'P2':7, 'P3':8, 'Cume_P':9, 'Recips_P':10,
@@ -314,6 +329,7 @@ def move_columns(df):
         df.insert(loc=index, column=column, value=column_to_move)
     return df
 
+
 def rename_columns(df):
     df.rename({'Team':'Tm','Division':'Div',#'Recips':'Recips_P',
                'Opp. Avg.':'OppAvgRk','Opps.':'OppBeat'},axis=1,inplace=True)
@@ -322,6 +338,7 @@ def rename_columns(df):
     else:
         df.rename({'Rank':'Cume_P','Rank.1':'Cume_F'},axis=1,inplace=True)
     return df
+
 
 def handle_finals_ranks(df):
     #For when Results sheet already splits finals ranks into 3 columns
@@ -350,11 +367,13 @@ def handle_finals_ranks(df):
     df.drop(['Finals'], axis=1, inplace=True)       
     return df
 
+
 def calculate_recips(x):
     try:
         return 1 / int(x)
     except (ValueError, ZeroDivisionError):
         return 0
+
 
 def calculate_recips_for_rounds(df, rd, rank_cols, output_col, rename_from=None):
     # Issues still: rk in [1,2,3] vs [1,2,3,4,5], and the columns dropped
@@ -370,6 +389,7 @@ def calculate_recips_for_rounds(df, rd, rank_cols, output_col, rename_from=None)
     return df
     pass #!!!
 
+
 def calculate_prelims_recips(df):
     df.rename({'Recips':'Recips_P'},axis=1,inplace=True)
     for rk in ['1','2','3']:
@@ -378,6 +398,7 @@ def calculate_prelims_recips(df):
     df['Recips_P'] = round(df['Recips_P'],2)
     df.drop(['PR1','PR2','PR3'],axis=1,inplace=True)
     return df
+
 
 def calculate_finals_recips(df):
     df.rename({'Recips.1':'Recips_F'},axis=1,inplace=True)
@@ -388,6 +409,7 @@ def calculate_finals_recips(df):
     df['Recips_F'] = round(df['Recips_F'],2)
     df.drop(['FR1','FR2','FR3','FR4','FR5'],axis=1,inplace=True)
     return df
+
 
 def evaluate_break_type(x):
     """Returns final_rd_rk, final_result, and break_type"""
@@ -405,6 +427,7 @@ def evaluate_break_type(x):
             return final_rd_rk, final_rd_rk + 12, 3 #3=Merit
         if '(Z)' in x:
             return final_rd_rk, final_rd_rk + 18, 4 #4=Consi
+
 
 def create_break_columns(df):
     df['Finals.1'] = df['Finals.1'].apply(evaluate_break_type)
@@ -434,6 +457,7 @@ def create_break_columns(df):
     )
     return df
 
+
 def add_prelim_result(df):
     data = []
     for i, row in df.iterrows():
@@ -451,6 +475,7 @@ def add_prelim_result(df):
     df['PrelimResult'] = data
     return df
 
+
 def fix_finalresult(df):
     data = []
     for i, row in df.iterrows():
@@ -461,11 +486,13 @@ def fix_finalresult(df):
     df['FinalResult'] = data
     return df
 
+
 def add_index_column(df):
     df.reset_index(inplace=True)
     df.rename({'index':'INDEX'},axis=1,inplace=True)
     df['INDEX'] = df['INDEX']+1 #1-indexed rather than 0-indexed
     return df
+
 
 def sort_sheet(df):
     tournament_order = TOURNAMENTS[YEAR].keys()
@@ -474,6 +501,7 @@ def sort_sheet(df):
                    ascending=[False, True, True], inplace=True)
     df.reset_index(drop=True, inplace=True)
     return df  
+
 
 def mimic_excel_column_name_conventions(df):
     # Replace NaN or None column names with "Unnamed: #"
@@ -487,6 +515,7 @@ def mimic_excel_column_name_conventions(df):
     counts = new_columns.groupby(new_columns).cumcount()  # Track counts for each duplicate group
     df.columns = np.where(counts == 0, new_columns, new_columns + '.' + counts.astype(str))
     return df
+
 
 def canonicalize_flattened_dataframe(df, sheet):
     df = mimic_excel_column_name_conventions(df)
