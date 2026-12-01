@@ -1,13 +1,11 @@
 """
-Takes the clean Sections (Master).xlsx sheet and produces per-competitor, per-round views
-that feed into H2H and ELO.
+Takes the canonical Sections by Room sheet and produces per-competitor, per-round views. This data
+is used to attach the section name, section size, and judge names to each row in Results by Entry.
 
 Uses:
-    -Sections by Room.xlsx          [fka: Sections (Master).xlsx]
-
-Updates:
-    -Results by Entry.xlsx          [fka: Master by Rounds.xlsx]
-
+    -Sections by Room.xlsx
+Creates:
+    - Results by Entry.xlsx
 """
 
 import pandas as pd
@@ -15,6 +13,7 @@ import numpy as np
 from config import ROOT, ROUND_NAMES
 import utils as util
 from reports.timing import progress
+
 
 def create_identifier_column(df):
     df['Code'] = df['Code'].astype(str)
@@ -75,6 +74,7 @@ def create_sections_by_entry_sheet(df_results, df_sections):
     df.index = np.zeros(len(df), dtype=np.int64)   # original concat never reset index: every row is 0
     df = create_identifier_column(df)               # appends IndexString as the last column
     return df
+
 
 #### Section Alignment
 def create_judge_round_data(df_results, df_sections):
@@ -238,6 +238,7 @@ def update_columns(df_results, df):
                                    'JF1','JF2','JF3','JF4','JF5','JS1','JS2','JS3']
     df.columns = columns
     return df    
+
 
 def to_entries(df_results, df_sections):
     df_sections = create_sections_by_entry_sheet(df_results, df_sections)
