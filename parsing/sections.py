@@ -15,7 +15,7 @@ import utils as util
 from reports.timing import progress
 std = Standardizer()
 
-#### Base Section Sheets
+
 def create_rd_column_list(df, tournament_name):
     rd_column_list, rd = [[],""]
     for i, row in df.iterrows():
@@ -26,6 +26,7 @@ def create_rd_column_list(df, tournament_name):
             rd = cell.split(' - ')[0].replace("Round ","").replace(" round","")
         rd_column_list.append(rd)
     return rd_column_list
+
 
 def set_column_names(df):
     """
@@ -42,6 +43,7 @@ def set_column_names(df):
         except ValueError:
             continue
     return df
+
 
 def parse_judge_column(df):
     """
@@ -95,10 +97,10 @@ def parse_to_section_by_judge():
 
         master_df_by_judge = pd.concat([master_df_by_judge, df], axis=0).reset_index(drop=True)
     return master_df_by_judge
-    
+
+
 def convert_to_section_by_room(df):
     data = util.create_container(['J2', 'J3', 'J4', 'J5', 'JC2', 'JC3', 'JC4', 'JC5'])
-    
     df_judge = df[df.isna().sum(axis=1) < 7].reset_index(drop=True)
     for i, row in df.iterrows():
         nans = sum(df.iloc[i].isna())
@@ -144,9 +146,11 @@ def convert_to_section_by_room(df):
     df_judge = df_judge.reindex(columns=column_order)
     return df_judge 
 
+
 def standardize_judge_names(df):
     df['Judge'] = df['Judge'].apply(std.standardize_name)
     return df
+
 
 def parse_raw_sections():
     df_by_judge = parse_to_section_by_judge()
