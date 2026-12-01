@@ -166,7 +166,7 @@ def reorder_judge_ranks(judge_ranks, consensus):
 
 
 def calculate_accuracy_score(judge_ranks, consensus, exp=1):
-    consensus_gaps = sum_rank_gaps(consensus.sort_values(), exp)
+    consensus_gaps = sum_rank_gaps(list(consensus.sort_values()), exp)
     judge_gaps = sum_rank_gaps(judge_ranks, exp)
     accuracy_score = judge_gaps - consensus_gaps
     return accuracy_score
