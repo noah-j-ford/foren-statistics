@@ -24,7 +24,7 @@ from reports.timing import progress
 warnings.filterwarnings('ignore')
 
 # =============================================================================
-#### RAW FORMAT
+#### Raw format to flattened form
 # =============================================================================
 
 def division_text_in_prelim_column(df):
@@ -117,7 +117,7 @@ def locate_division_header(df, tournament_name):
                 break
     return division_header
 
-def process_raw_dataframe(df, sheet):
+def flatten_raw_dataframe(df, sheet):
     tournament_name = df[0][0]
     df = util.drop_speechwire_rows(df)
     division_header = locate_division_header(df, tournament_name)
@@ -153,18 +153,9 @@ def process_raw_dataframe(df, sheet):
         df = edg.attach_elim_data(df, df_finals, df_semis)
     return df
 
-def clean_raw_results():
-    file_location = ROOT + r'\Manual\Results (Raw Format).xlsx'
-    data = {}
-    for sheet in progress(util.get_tournament_list()):
-        df = pd.read_excel(file_location, sheet_name=sheet, header=None)
-        df = process_raw_dataframe(df, sheet)
-        data.update({sheet:df})
-    return data
 
-# %%
 # =============================================================================
-#### MANUAL RAW RESULT TO PROCESSED FORMAT
+#### Flattened form to canonical table
 # =============================================================================
 
 def pull_out_div_from_prelims(df):
@@ -496,35 +487,46 @@ def mimic_excel_column_name_conventions(df):
     counts = new_columns.groupby(new_columns).cumcount()  # Track counts for each duplicate group
     df.columns = np.where(counts == 0, new_columns, new_columns + '.' + counts.astype(str))
     return df
-    
-def parse_raw_results(data):
-    df_merged = pd.DataFrame()
-    for tournament in progress(data):    
-        df = data[tournament].copy()
-        df = mimic_excel_column_name_conventions(df)
-        df = add_blank_columns(df)
-        
-        df = define_prelim_rank_columns(df)
-        df = handle_finals_ranks(df)
-        df = calculate_prelims_recips(df)
-        df = calculate_finals_recips(df)
-        
-        df = create_break_columns(df)
-        df = add_prelim_result(df)
-        if tournament == 'LSW':
-            df = edg.fix_lsw_duo_prelims(df)
-        df = fix_finalresult(df)
-        
-        df = drop_irrelevant_columns(df) 
-        df = rename_columns(df)
-        df = move_columns(df)
-        
-        df_merged = pd.concat([df_merged, df],axis=0)
-    df_merged = sort_sheet(df_merged) 
-    df_merged = add_index_column(df_merged)
 
-    df_merged.replace('W', np.nan, inplace=True)
-    df_merged = df_merged.apply(util.safe_to_numeric)
+def canonicalize_flattened_dataframe(df, sheet):
+    df = mimic_excel_column_name_conventions(df)
+    df = add_blank_columns(df)
+    
+    df = define_prelim_rank_columns(df)
+    df = handle_finals_ranks(df)
+    df = calculate_prelims_recips(df)
+    df = calculate_finals_recips(df)
+    
+    df = create_break_columns(df)
+    df = add_prelim_result(df)
+    if sheet == 'LSW':
+        df = edg.fix_lsw_duo_prelims(df)
+    df = fix_finalresult(df)
+    
+    df = drop_irrelevant_columns(df) 
+    df = rename_columns(df)
+    df = move_columns(df)
+    return df
+
+
+def clean_canonical_dataframe(df):
+    df = sort_sheet(df) 
+    df = add_index_column(df)
+    df.replace('W', np.nan, inplace=True)
+    df = df.apply(util.safe_to_numeric)
     if YEAR == '25-26':
-        df_merged = edg.manually_update_nat_quals_info_semis(df_merged)
-    return df_merged
+        df = edg.manually_update_nat_quals_info_semis(df)
+    return df
+
+
+def parse_raw_results():
+    file_location = ROOT + r'\Manual\Results (Raw Format).xlsx'
+    data = {}
+    for sheet in progress(util.get_tournament_list()):
+        temp = pd.read_excel(file_location, sheet_name=sheet, header=None)
+        temp = flatten_raw_dataframe(temp, sheet)
+        temp = canonicalize_flattened_dataframe(temp, sheet)
+        data[sheet] = temp
+    df = pd.concat(data.values(), ignore_index=True)
+    df = clean_canonical_dataframe(df)
+    return df

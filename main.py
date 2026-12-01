@@ -14,10 +14,8 @@ def update_4n6():
     stages = Stages(STAGE_NAMES)
     
     #### RESULTS
-    with stages.stage('Cleaning raw results...'):  # 2.14%
-        data = parsing.results.clean_raw_results()
     with stages.stage('Parsing results...'):  # 1.52%
-        results_by_entry = parsing.results.parse_raw_results(data)
+        results_by_entry = parsing.results.parse_raw_results()
     with stages.stage('Getting competitor stats...'):  # 16.91%
         stats_by_competitor = stats.competitors.create_stats_by_competitor(results_by_entry)
     with stages.stage('Getting school stats...'):  # 1.44%

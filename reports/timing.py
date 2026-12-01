@@ -8,8 +8,7 @@ from tqdm import tqdm
 from config import TIMINGS_PATH
 
 TIMINGS = Path(TIMINGS_PATH)
-STAGE_NAMES = ['Cleaning raw results...', 
-               'Parsing results...', 
+STAGE_NAMES = ['Parsing results...', 
                'Getting competitor stats...',
                'Getting school stats...',             # N/A progress
                'Getting tournament stats...',         # N/A progress
