@@ -191,39 +191,41 @@ def calculate_elo_scores(df, elo_data, Elos):
     df = pd.read_excel(ROOT + r'\Code\Sections by Room.xlsx')
     largest_section_size = len(df.filter(regex='Sp').columns)
     for i, row in progress(df.iterrows(), total=len(df)):
-        event_name, tournament_id = [row['Event'], row['Tournament_ID']]
-        if tournament_id: #in [...]: #This was the "Select Tournaments" portion
-            data = util.create_container(['Name', 'A', 'B', 'C'])
-            for j in [f'{k+1}' for k in range(largest_section_size)]:
-                for column in ['Name','A','B','C']:
-                    if row[f'{column}{j}'] == row[f'{column}{j}']:
-                        data[column].append(row[f'{column}{j}'])
-            for ballot in [data['A'],data['B'],data['C']]:
-                if len(ballot) > 0:
-                    current_elo = {}
-                    for j in range(0,len(data['Name'])):
-                        Player = elo_data[event_name][data['Name'][j]]
-                        current_elo.update({data['Name'][j]:Player.rating})
-                    competitor_rank_order = [x for _, x in sorted(zip(ballot, data['Name']))]
-                    
-                    ordered_elo = [x for _, x in sorted(zip(ballot, current_elo.values()))]
-                    if row['Sect.'] == 'Champs':
-                        new_elo = Elos['ChampsElo'].get_new_ratings(ordered_elo)
-                        new_stable_elo = Elos['StableChampsElo'].get_new_ratings(ordered_elo)
-                    else:
-                        new_elo = Elos['Elo'].get_new_ratings(ordered_elo)
-                        new_stable_elo = Elos['StableElo'].get_new_ratings(ordered_elo)
-                        
-                    for j in range(0,len(competitor_rank_order)):
-                        Player = elo_data[event_name][competitor_rank_order[j]]
-                        selected_new_elo = new_stable_elo[j] if Player.count_games() >= 20 else new_elo[j]
-                        if row['Sect.'] in ['Champs', 'Honors', 'Merit', 'Consi', 'Semis']:
-                            if selected_new_elo > Player.rating: # ONLY if the ELO was boosted by the round
-                                Player.update_rating(selected_new_elo, date=tournament_id)
-                            else:  
-                                Player.update_rating(Player.rating, date=tournament_id)
-                        else:
+        event_name, tournament_id = row['Event'], row['Tournament_ID']
+        data = util.create_container(['Name', 'A', 'B', 'C'])
+        for j in [f'{k+1}' for k in range(largest_section_size)]:
+            for column in ['Name','A','B','C']:
+                rank = row[f'{column}{j}']
+                if pd.notna(rank):
+                    data[column].append(rank)
+        for ballot in [data['A'], data['B'], data['C']]:
+            if len(ballot) > 0:
+                current_elo = {}
+                for competitor_name in data['Name']:
+                    Player = elo_data[event_name][competitor_name]
+                    current_elo[competitor_name] = Player.rating
+                competitor_rank_order = [x for _, x in sorted(zip(ballot, data['Name']))]  # !!! make this zip into a util func
+                
+                ordered_elo = [x for _, x in sorted(zip(ballot, current_elo.values()))]  # !!! well, it is only used in elo.py.....
+                if row['Sect.'] == 'Champs':
+                    new_elo = Elos['ChampsElo'].get_new_ratings(ordered_elo)
+                    new_stable_elo = Elos['StableChampsElo'].get_new_ratings(ordered_elo)
+                else:
+                    new_elo = Elos['Elo'].get_new_ratings(ordered_elo)
+                    new_stable_elo = Elos['StableElo'].get_new_ratings(ordered_elo)
+                
+                for j, competitor_name in enumerate(competitor_rank_order):
+                    Player = elo_data[event_name][competitor_name]
+                    selected_new_elo = new_stable_elo[j] if Player.count_games() >= 20 else new_elo[j]
+                    if row['Sect.'] in ['Champs', 'Honors', 'Merit', 'Consi', 'Semis']:
+                        if selected_new_elo > Player.rating:
+                            # Change Elo value ONLY if boosted by the round
                             Player.update_rating(selected_new_elo, date=tournament_id)
+                        else:  
+                            # Otherwise, update_rating to increase the count but keep value
+                            Player.update_rating(Player.rating, date=tournament_id)
+                    else:
+                        Player.update_rating(selected_new_elo, date=tournament_id)
     return elo_data
 
 def create_elo_spreadsheet(elo_data):
