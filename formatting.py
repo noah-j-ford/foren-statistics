@@ -70,7 +70,7 @@ def write_sheet(writer, df, sheet_name, layout, **to_excel_kwargs):
     for cols, width in spec["cols"].items():
         ws.set_column(cols, width=width, cell_format=fmt)
     if spec["rotated_header"]:
-        ws.set_row(0, None, writer.book.add_format(ROTATED_HEADER))
+        ws.set_row(0, height=60, cell_format=writer.book.add_format(ROTATED_HEADER))
     else:
-        ws.set_row(0, None, writer.book.add_format(HEADER))
+        ws.set_row(0, height=10.5, cell_format=writer.book.add_format(HEADER))
     ws.set_default_row(10.5)
