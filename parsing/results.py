@@ -38,8 +38,7 @@ def division_text_in_prelim_column(df):
 
 def insert_div_column(df):
     new_df = pd.DataFrame()
-    event_groups = df.groupby('Event')
-    for event_name, df_event in event_groups:
+    for event_name, df_event in df.groupby('Event'):
         if division_text_in_prelim_column(df_event):
             column_names = df_event.columns.to_list()[:-2]
             column_names.insert(3, 'Division')

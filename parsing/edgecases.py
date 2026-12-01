@@ -10,8 +10,7 @@ def process_df_finals(df):
     df = util.drop_headers(df, 'Final round')
     
     df.reset_index(drop=True, inplace=True)
-    event_groups = df.groupby('Event')
-    for event_name, df_event in event_groups:
+    for event_name, df_event in df.groupby('Event'):
         #Drops Event header
         df_event = util.drop_event_header(df_event)
         df_event.reset_index(drop=True, inplace=True)

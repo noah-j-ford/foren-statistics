@@ -28,8 +28,7 @@ def create_base_data(df_event):
 def collect_data(df):
     data = {e: {} for e in EVENT_LIST}
     temp = df[['Competitor','Tournament','Event','Code','P1','P2','P3','F1','F2','F3','F4','F5','Sc1','Sc2','Sc3','ScF']]
-    event_groups = temp.groupby('Event')
-    for event_name, df_event in event_groups:
+    for event_name, df_event in temp.groupby('Event'):
         base_data = create_base_data(df_event)
         event_data = base_data.copy()
         for i, row in df_event.iterrows():

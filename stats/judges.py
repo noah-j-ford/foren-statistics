@@ -52,16 +52,12 @@ def create_reference_dict(df):
     
     # Build the nested dictionary
     data = {}
-    tournament_groups = df.groupby('Tournament')
-    for tournament_name, df_tournament in tournament_groups:
+    for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
         data[tournament_name] = {}
-        
-        event_groups = df_tournament.groupby('Event')
-        for event_name, df_event in event_groups:
-            data[tournament_name][event_name] = {
-                metric: dict(zip(df_event['Code'], df_event[metric]))
-                for metric in metrics
-            }
+        data[tournament_name][event_name] = {
+            metric: dict(zip(df_event['Code'], df_event[metric]))
+            for metric in metrics
+        }
             
     return data
 
@@ -70,20 +66,17 @@ def map_reference_dict(df, data):
     frames = []
     stats = ['Competitor', 'Cume_P', 'Cume_F', 'PrelimResult', 'FinalResult',
              'P1', 'P2', 'P3', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3']
-    tournament_groups = df.groupby('Tournament')
-    for tournament_name, df_tournament in tournament_groups:
-        event_groups = df_tournament.groupby('Event')
-        for event_name, df_event in event_groups:
-            df_event = df_event.copy()
-            for stat in stats:
-                for num in [f'{j+1}' for j in range(8)]:
-                    try:
-                        df_event[f"{stat}_{num}"] = df_event[f"Sp{num}"].map(
-                            data[tournament_name][event_name][stat]
-                        )
-                    except KeyError:  # Sp8
-                        pass
-            frames.append(df_event)
+    for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
+        df_event = df_event.copy()
+        for stat in stats:
+            for num in [f'{j+1}' for j in range(8)]:
+                try:
+                    df_event[f"{stat}_{num}"] = df_event[f"Sp{num}"].map(
+                        data[tournament_name][event_name][stat]
+                    )
+                except KeyError:  # Sp8
+                    pass
+        frames.append(df_event)
     if not frames:
         return pd.DataFrame()
     return pd.concat(frames, axis=0)
@@ -213,8 +206,7 @@ def count_ballots(df):
 def create_judge_sheet(df):
     data = util.create_container(['Judge', 'Rounds', 'Ballots', 'Score', 'Squared'])
     df['Judge'] = df['Judge'].apply(std.standardize_name)
-    judge_groups = df.groupby('Judge')
-    for judge_name, df_judge in progress(judge_groups):
+    for judge_name, df_judge in progress(df.groupby('Judge')):
         data['Judge'].append(judge_name)
         data['Rounds'].append(len(df_judge))
         data['Ballots'].append(count_ballots(df_judge))

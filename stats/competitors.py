@@ -23,14 +23,11 @@ std = Standardizer()
 #### So much processing.
 def group_events_by_tournament(df):
     df_tournaments = pd.DataFrame()
-    tournament_groups = df.groupby('Tournament')
-    for tournament_name, df_tournament in tournament_groups:
-        event_groups = df_tournament.groupby('Event')
-        for event_name, df_event in event_groups:
-            df_event['EntrySize'] = len(df_event)
-            df_event['Outperformed'] = df_event['EntrySize']-df_event['FinalResult']
-            df_event['Percentile'] = round(df_event['FinalResult']/df_event['EntrySize']*100, 2)
-            df_tournaments = pd.concat([df_tournaments, df_event],axis=0)
+    for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
+        df_event['EntrySize'] = len(df_event)
+        df_event['Outperformed'] = df_event['EntrySize']-df_event['FinalResult']
+        df_event['Percentile'] = round(df_event['FinalResult']/df_event['EntrySize']*100, 2)
+        df_tournaments = pd.concat([df_tournaments, df_event],axis=0)
     return df_tournaments
 
 def group_competitors_by_tournament(df):  # Claude
@@ -40,8 +37,7 @@ def group_competitors_by_tournament(df):  # Claude
 
 def get_competitor_stats_by_event(df):
     df_competitors = pd.DataFrame()
-    event_groups = df.groupby('Event')
-    for event_name, df_event in event_groups:
+    for event_name, df_event in df.groupby('Event'):
         data = {}
         df_event.sort_values(['INDEX'], ascending=False, inplace=True)
         columns = {'TournamentTotal':[], 'BreakTotal':[], 'ChampsTotal':[], 'Break%':[],
@@ -205,24 +201,21 @@ def get_competitor_stats_and_scores(df):
     columns = df.columns.to_list()
     columns.append('TotalOutperformed')
     df_competitors = pd.DataFrame()
-    event_groups = df.groupby('Event')
-    for event_name, df_event in progress(event_groups):
-        competitor_groups = df_event.groupby('Competitor')
-        for competitor_name, df_competitor in competitor_groups:
-            df_competitor.sort_values(by=['INDEX'], inplace=True)
-            df_competitor['IEs'] = max(df_competitor['IEs'].to_list())
-            df_competitor['TotalOutperformed'] = sum(
-                df_competitor['Outperformed'].to_list())
-            division = df_competitor['Div'].to_list()
-            if 'Novice' in division:
-                df_competitor['Div'] = 'Novice'
-            elif 'Varsity' in division:
-                df_competitor['Div'] = 'Varsity'
-            else:
-                df_competitor['Div'] = ''   
-            df_temp = pd.DataFrame(df_competitor.iloc[0].values.reshape(1, len(
-                df_competitor.columns)))
-            df_competitors = pd.concat([df_competitors, df_temp], axis=0)
+    for (event_name, competitor_name), df_competitor in progress(df.groupby(['Event', 'Competitor'])):
+        df_competitor.sort_values(by=['INDEX'], inplace=True)
+        df_competitor['IEs'] = max(df_competitor['IEs'].to_list())
+        df_competitor['TotalOutperformed'] = sum(
+            df_competitor['Outperformed'].to_list())
+        division = df_competitor['Div'].to_list()
+        if 'Novice' in division:
+            df_competitor['Div'] = 'Novice'
+        elif 'Varsity' in division:
+            df_competitor['Div'] = 'Varsity'
+        else:
+            df_competitor['Div'] = ''   
+        df_temp = pd.DataFrame(df_competitor.iloc[0].values.reshape(1, len(
+            df_competitor.columns)))
+        df_competitors = pd.concat([df_competitors, df_temp], axis=0)
     df_competitors.columns = columns
     df_competitors.reset_index(drop=True,inplace=True)
     

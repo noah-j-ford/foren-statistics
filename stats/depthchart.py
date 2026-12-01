@@ -54,8 +54,7 @@ def save_depthchart(df, only_mn=True):
     statewide = "" if only_mn else " (Statewide)"
     writer = pd.ExcelWriter(ROOT + rf'\Depth Chart{statewide}.xlsx', engine='xlsxwriter')
     
-    event_groups = df.groupby('Event')
-    for event_name, df_event in progress(event_groups):
+    for event_name, df_event in progress(df.groupby('Event')):
         df['Competitor'] = df['Competitor'].apply(std.standardize_name)
         df_event.rename({'Competitor': event_name}, axis=1, inplace=True)
         df_event.drop(['Event'], axis=1, inplace=True)

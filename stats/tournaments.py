@@ -31,9 +31,8 @@ def get_nietoc_scores(df):
 
 
 def get_tournament_stats(df):
-    tournament_groups = df.groupby('Tournament')
     data = {}
-    for tournament_name, df_tournament in progress(tournament_groups):
+    for tournament_name, df_tournament in progress(df.groupby('Tournament')):
         data.update(
                 {tournament_name: {
                     'Order':0, 'Schools':0, 'Competitors':0, 'Entries':0, 

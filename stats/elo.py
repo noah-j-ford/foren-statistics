@@ -157,8 +157,7 @@ def create_elo_sections_sheet(df_results, df_sections):
 
 def create_full_competitor_dict(df):
     elo_data = {e: {} for e in EVENT_LIST}
-    event_groups = df.groupby('Event')
-    for event_name, df_event in event_groups:
+    for event_name, df_event in df.groupby('Event'):
         for i, row in df_event.iterrows():
             player_temp = Player(row['Competitor'], rating=BASE_RATING)
             elo_data[event_name].update({row['Competitor']:player_temp})
