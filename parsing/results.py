@@ -1,18 +1,14 @@
 """
-Uses:
-    -Results (Raw Format).xlsx
-    
-Creates:
-    -dataframe for stats_competitors to process into Results by Entry.xlsx, i guess
-    
-    NO IT DOESN'T
-    -Results by Entry.xlsx     [fka: Results.xlsx]
+Takes raw Speechwire results spreadsheets and produces the clean, unified base table for
+Results by Entry.xlsx. There are two key phases here: first, each raw results table is flattened so
+that one row equals one entry. Second, each flattened table is then processed into a standardized
+format (same number of columns, same data formatting within each column, etc.) and concatenated into
+one master canonical table. That table is then cleaned and sent back.
 
-What it does: Takes raw Speechwire results spreadsheets and produces the clean, 
-unified Results by Entry.xlsx. This is purely a parsing and normalization job. 
-It knows about Speechwire's quirks — the multi-tournament format, flighted rounds, 
-LSW's weird DUO structure, OID's special casing — 
-but it doesn't know anything about statistics.
+Uses:
+    - Results (Raw Format).xlsx
+Creates:
+    - Proto-Results by Entry
 """
 
 import warnings
