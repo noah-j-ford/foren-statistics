@@ -1,5 +1,4 @@
 ## Bugs
-- [ ] Win% column in ELO.xlsx is broken af again
 
 ## Minor
 - [ ] Add `{YEAR}` to .xlsx filenames so the same file can be opened from different years without the "two workbooks with the same name can't be open at the same time" issue 
@@ -24,3 +23,4 @@
 
 ## Completed
 - [X] The h2h headings are set at 15.00 (which is 30 pixels); that should be more like 60.00 (120 pixels) at LEAST
+- [X] Win% column in ELO.xlsx is broken af again **BUG FIX**: run_pairwise_comparisons was calculating the number of times competitor j beat competitor i by subtracting the number of i's wins from the total possible ballots in that section. This was not an issue for prelims or semis (each prelim is 1 rank, each semi is always 3 ranks), but finals can be 1, 3, or 5 ranks. It was always using the number 5. So if i beat j in an Honors final, i_better_count would be 1, but then j's wins were calculated as 5 - i_better_count (4). I fixed this by just manually counting the wins for j instead of this shortcut.

@@ -1,5 +1,5 @@
-YEAR = '25-26'
-MOST_RECENT_TOURNAMENT = 'A4'
+YEAR = '26-27'
+MOST_RECENT_TOURNAMENT = 'Pius X'
 
 ROOT = fr"C:\Users\noahj\Desktop\Forensics\{YEAR}"
 NAME_CORRECTIONS_PATH = r"C:\Users\noahj\Desktop\Forensics\Code\Standardization.xlsx"
@@ -55,4 +55,4 @@ EXP = 1
 BASE_RATING = 1000
 
 NO_OID_FLAG = False
-SAVE_H2H_PRELIM_SHEETS = False
+SAVE_H2H_PRELIM_SHEETS = True

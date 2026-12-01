@@ -42,39 +42,47 @@ def collect_data(df):
 
 
 def run_pairwise_comparisons(df, data):
-    prelim_data = copy.deepcopy(data) # data.copy() only copied the outer layer of the dict; .deepcopy() makes a copy of all nested dicts.
-                                      # this was an issue because any time the inner competitor dicts of `data` were accessed, it updated
-                                      # `prelim_data` anyways. This should solve that split... for this first time. Lol. You're welcome. ~2/22/26
+    prelim_data = copy.deepcopy(data) 
+    # .copy() only copies the outer layer of a dict 
+    # .deepcopy() makes a copy of all nested dicts.
+
     ballot_data = {'Sc1':['P1'], 'Sc2':['P2'], 'Sc3':['P3'],
                    'ScF':['F1','F2','F3','F4','F5'], 'ScS':['S1','S2','S3']}
-    
-    tournament_groups = df.groupby('Tournament')
-    for tournament_name, df_tournament in progress(tournament_groups):
-        event_groups = df_tournament.groupby('Event')
-        for event_name, df_event in event_groups:
-            for section_name in ['Sc1','Sc2','Sc3','ScF','ScS']:
-                section_groups = df_event.groupby(section_name)
-                for section, df_section in section_groups:
-                    df_section.reset_index(drop=True,inplace=True)
-                    n_competitors = df_section.shape[0]
-                    pairwise_matrix = np.zeros((n_competitors, n_competitors))
-                    # iterate over every combination of candidates
-                    for i in range(n_competitors):
-                        for j in range(i+1, n_competitors):
-                            # calculate the number of times candidate i was ranked higher than candidate j
-                            i_better_count = 0
-                            for k in range(len(ballot_data[section_name])): #1 should be number of judges
-                                if df_section.loc[i, ballot_data[section_name][k]] < df_section.loc[j,ballot_data[section_name][k]]:
-                                    i_better_count += 1
-                            # add the result to the matrix
-                            pairwise_matrix[i,j] = i_better_count
-                            pairwise_matrix[j,i] = len(ballot_data[section_name]) - i_better_count
-                    pairwise_df = pd.DataFrame(pairwise_matrix, index=df_section['Competitor'].values, columns=df_section['Competitor'].values)
-                    for attacker in pairwise_df.index:
-                        for defender in pairwise_df.columns:
-                            data[event_name][attacker][defender] += int(pairwise_df.loc[attacker,defender])
-                            if section_name in ['Sc1', 'Sc2', 'Sc3']:
-                                prelim_data[event_name][attacker][defender] += int(pairwise_df.loc[attacker,defender])
+    for (tournament_name, event_name), df_event in progress(df.groupby(['Tournament', 'Event'])):
+        for section_name, cols in ballot_data.items():
+            is_prelim = True if section_name in ['Sc1', 'Sc2', 'Sc3'] else False
+            # Skip if none of the ballot columns exist in this event
+            valid_cols = [c for c in cols if c in df_event.columns]
+            if not valid_cols:
+                continue
+
+            for section, df_section in df_event.groupby(section_name):
+                df_section.reset_index(drop=True, inplace=True)
+                n_competitors = df_section.shape[0]
+                pairwise_matrix = np.zeros((n_competitors, n_competitors))
+                # iterate over every combination of candidates
+                for i in range(n_competitors):
+                    for j in range(i+1, n_competitors):
+                        # calculate the number of times candidate i was ranked higher than candidate j
+                        i_better_count = 0
+                        j_better_count = 0
+                        for k in range(len(cols)):
+                            col = cols[k]
+                            if df_section.loc[i, col] < df_section.loc[j, col]:
+                                i_better_count += 1
+                            elif df_section.loc[j, col] < df_section.loc[i, col]:
+                                j_better_count += 1
+                        # add the result to the matrix
+                        pairwise_matrix[i, j] = i_better_count
+                        pairwise_matrix[j, i] = j_better_count  
+                pairwise_df = pd.DataFrame(pairwise_matrix, 
+                                           index=df_section['Competitor'].values,
+                                           columns=df_section['Competitor'].values)
+                for attacker in pairwise_df.index:
+                    for defender in pairwise_df.columns:
+                        data[event_name][attacker][defender] += int(pairwise_df.loc[attacker, defender])
+                        if is_prelim:
+                            prelim_data[event_name][attacker][defender] += int(pairwise_df.loc[attacker, defender])
     return data, prelim_data
 
 
@@ -115,8 +123,9 @@ def add_headers(data_sheets):
 
 
 def save_h2h_excel(writer, data):
-    for sheet in ['WinPct','Net','Meetings','Wins']:
+    for sheet in ['WinPct', 'Net', 'Meetings', 'Wins']:
         df = data[sheet].reset_index()
+        df.rename({'index': 'Attacker ↓'}, axis=1, inplace=True)
         if sheet == 'WinPct':
             write_sheet(writer, df, sheet, layout="h2h_winpct", index=False, header=None)
         else:
@@ -148,6 +157,7 @@ def make_h2hs(df):
     data = collect_data(df)
     df = df[['Competitor','Tournament','Event','Code','P1','P2','P3','F1','F2','F3','F4','F5','S1','S2','S3','Sc1','Sc2','Sc3','ScF','ScS']]
     data, prelim_data = run_pairwise_comparisons(df, data)
+    data == prelim_data
     h2h_event_sheets(data, prelim_data)
 
 
