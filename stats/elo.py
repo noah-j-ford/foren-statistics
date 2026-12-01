@@ -24,6 +24,7 @@ from formatting import write_sheet
 import utils as util
 from reports.timing import progress
 
+
 def map_tournament_order_onto_spreadsheet(df):
     df['Tournament_ID'] = df['Tournament'].map(TOURNAMENTS[YEAR])
     df.sort_values(by=['Tournament_ID', 'Event', 'Round', 'Sect.'], inplace=True)
@@ -163,6 +164,7 @@ def create_full_competitor_dict(df):
             elo_data[event_name].update({row['Competitor']:player_temp})
     return elo_data    
 
+
 def initialize_elo():
     Elos = {}
     Elos['Elo'] = MultiElo(k_value=K_VALUE,
@@ -182,6 +184,7 @@ def initialize_elo():
                                score_function_base=EXP)
     
     return Elos
+
 
 def calculate_elo_scores(df, elo_data, Elos):
     # Yeah so the issue here is that you fill all the blanks when creating the sheet with
@@ -228,6 +231,7 @@ def calculate_elo_scores(df, elo_data, Elos):
                         Player.update_rating(selected_new_elo, date=tournament_id)
     return elo_data
 
+
 def create_elo_spreadsheet(elo_data):
     data = util.create_container(['Event', 'Competitor', 'ELO', 'Ballots'])
     for event_name, competitor_dict in elo_data.items():
@@ -240,6 +244,7 @@ def create_elo_spreadsheet(elo_data):
     df_elo.sort_values(by=['Event', 'ELO', 'Ballots'],
                        ascending=[True, False, False], inplace=True)
     return df_elo
+
 
 def expand_elo_stats(df_elo, df_competitors):
     df_elo['ID'] = df_elo['Competitor'] + df_elo['Event']
@@ -270,6 +275,7 @@ def convert_table_to_integers(df):
     df.drop([0], axis=0, inplace=True)
     df = df.astype('float64')
     return df
+
 
 def calculate_winpct(prelims=False):
     df = pd.DataFrame()
@@ -309,6 +315,7 @@ def calculate_winpct(prelims=False):
     df.reset_index(drop=True,inplace=True)
     return df
 
+
 def add_winpct(df_elo):
     # Calculate win percentage values (in dataframes)
     df_winpct = calculate_winpct()   
@@ -324,6 +331,7 @@ def add_winpct(df_elo):
                        ascending=[True, False, False], inplace=True)
     return df_elo
     
+
 def create_elo_tiers(df):
     tiers = {"F":  517,          # 0-517
              "D-": 610,          # 518-610
@@ -355,8 +363,8 @@ def create_elo_tiers(df):
         right = True,                     # cutoff values are inclusive as a maximum; 
         include_lowest = True,            # lowest boundary (0) is included in bottom
         )
-    
     return df
+
 
 def save_elo_formatting(df, most_recent_tournament=False):
     for column in ['ELO','Up%','Break%']:
@@ -364,8 +372,8 @@ def save_elo_formatting(df, most_recent_tournament=False):
     for column in ['AvgRk','AvgChampsRk']:
         df[column] = round(df[column],2)
     df = create_elo_tiers(df)
-    df = df[['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Up%', 'Break%',
-             'Win%', 'Pre%', 'Class', 'District', 'Tier','DepthPts']]
+    df = df[['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk',
+             'Up%', 'Break%', 'Win%', 'Pre%', 'Class', 'District', 'Tier','DepthPts']]
     
     if not most_recent_tournament:
         writer = pd.ExcelWriter(ROOT + r'\ELO.xlsx', engine='xlsxwriter')
@@ -380,6 +388,7 @@ def save_h2h_formatting(writer, df, event):
     df = df.T.reset_index().T  # turns column names into row
     df = df.reset_index()
     write_sheet(writer, df, event, layout="h2h_master", index=False, header=None)
+
 
 def attach_h2h_data(writer):
     # Hi Noah. I'm choosing to store all dfs in this dictionary instead of replacing all
@@ -399,9 +408,9 @@ def attach_h2h_data(writer):
             master[event_name].drop([0], axis=1, inplace=True)
             master[event_name].replace('nan / 0 / 0 / 0', '-', inplace=True)
             
-            save_h2h_formatting(writer, master[event_name], event_name)
-            
+            save_h2h_formatting(writer, master[event_name], event_name)  
     writer.close()
+
 
 def run_elo(stats_by_competitor, sections_by_room, most_recent_tournament=False):
     Elos = initialize_elo()
