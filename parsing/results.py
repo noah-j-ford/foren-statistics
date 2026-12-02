@@ -160,17 +160,12 @@ def flatten_raw_dataframe(df, sheet):
 # =============================================================================
 
 def pull_out_div_from_prelims(df):
-    prelims_index = df.columns.to_list().index('Prelims')
-    division_index = df.columns.to_list().index('Division')
-    total_columns = len(df.columns)
-
-    # Create mask to identify rows where Prelims column (prelims_index) are varsity/nov
-    # Use .values to get a NumPy array
-    mask = df.iloc[:, prelims_index].isin(['Varsity','Novice']).values
-
-    # Shift cells in rows where the condition is met
-    df.iloc[mask, prelims_index:total_columns-1] = df.iloc[mask, prelims_index+1:total_columns].values  # Shift values to the left
-    df.iloc[mask, division_index] = df.iloc[mask, prelims_index]  # Move "foo" or "bar" into the last column
+    # identify rows that need to be shifted (mask is a Series of Booleans)
+    mask = df['Prelims'].isin(['Varsity', 'Novice'])
+    # copy division value BEFORE shifting overwrites 'Prelims'
+    df.loc[mask, 'Division'] = df.loc[mask, 'Prelims']
+    # shift all columns from 'Prelims' onward one spot to the left
+    df.loc[mask, 'Prelims':] = df.loc[mask, 'Prelims':].shift(-1, axis=1)
     return df
 
 
@@ -178,11 +173,10 @@ def push_div_column_for_group_events_secondary(df):
     if len(df['Division'].value_counts()) > 3: #There's more than 'Novice','Varsity',NaN
         for event_name in ['DUO','OID','Duet']: 
             if event_name in df['Event'].to_list():
-                index_list = df[df['Event'] == event_name].index.to_list()   #Creates list of indices of that event     
-                df.iloc[index_list[0]:index_list[-1]+1,5:] = df.iloc[index_list[0]:index_list[-1]+1,5:].shift(axis=1) 
-                #Takes first and last indices of the event (the start and end of the blank) to shift (ADDS ONE BC IT ISN'T INCLUSIVE OF THE LAST ROW APPARENTLY)
-                #Shift() shifts by 1 automatically, specify axis=1 for the column rather than creating blank row
-                #'5' is the index (column) where Division sits at (the 6th, 0-indexed)
+                #Creates list of indices of that event    
+                index_list = df[df['Event'] == event_name].index.to_list()
+                df.iloc[index_list, 5:] = df.iloc[index_list, 5:].shift(axis=1)
+                # '5' is the index (column) where Division sits at (the 6th, 0-indexed)
     return df    
 
 
