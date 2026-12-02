@@ -1,14 +1,12 @@
 """
 Uses:
-    Results by Entry.xlsx         [fka: Master by Rounds.xlsx]
-    ELO.xlsx
-    H2H/All Classes/{event_name}.xlsx
-
+    - Results by Entry.xlsx
 Creates:
-    H2H/All Classes/{event_name}.xlsx
-    H2H/All Classes (Prelims)/{event_name}.xlsx
-    H2H/Class A/{event_name}.xlsx
+    - H2H/All Classes/{event_name}.xlsx
+    - H2H/All Classes (Prelims)/{event_name}.xlsx
+    - H2H/Class A/{event_name}.xlsx
 """
+
 import copy
 import pandas as pd
 import numpy as np
@@ -28,6 +26,7 @@ def create_base_data(df_event):
 def collect_data(df):
     data = {e: {} for e in EVENT_LIST}
     temp = df[['Competitor','Tournament','Event','Code','P1','P2','P3','F1','F2','F3','F4','F5','Sc1','Sc2','Sc3','ScF']]
+    # !!! does temp NEED to be filtered?
     for event_name, df_event in temp.groupby('Event'):
         base_data = create_base_data(df_event)
         event_data = base_data.copy()
@@ -44,7 +43,6 @@ def run_pairwise_comparisons(df, data):
     prelim_data = copy.deepcopy(data) 
     # .copy() only copies the outer layer of a dict 
     # .deepcopy() makes a copy of all nested dicts.
-
     ballot_data = {'Sc1':['P1'], 'Sc2':['P2'], 'Sc3':['P3'],
                    'ScF':['F1','F2','F3','F4','F5'], 'ScS':['S1','S2','S3']}
     for (tournament_name, event_name), df_event in progress(df.groupby(['Tournament', 'Event'])):
@@ -54,7 +52,6 @@ def run_pairwise_comparisons(df, data):
             valid_cols = [c for c in cols if c in df_event.columns]
             if not valid_cols:
                 continue
-
             for section, df_section in df_event.groupby(section_name):
                 df_section.reset_index(drop=True, inplace=True)
                 n_competitors = df_section.shape[0]
@@ -105,7 +102,6 @@ def calculate_h2h_data_sheets(event_name, section_choice, data, prelim_data):
     else:
         data_sheets['Wins'] = pd.DataFrame(
             prelim_data[event_name]).transpose().sort_index().sort_index(axis=1)
-                    
     wins_inv = data_sheets['Wins'].transpose()
     data_sheets['Meetings'] = calculate_meetings(data_sheets['Wins'], wins_inv)
     data_sheets['Net'] = calculate_net_wins(data_sheets['Wins'], wins_inv)
@@ -146,7 +142,6 @@ def h2h_event_sheets(data, prelim_data):
                                             engine='xlsxwriter')
                 else:
                     continue
-                    
                 data_sheets = calculate_h2h_data_sheets(event_name, section_choice, data, prelim_data)
                 data_sheets = add_headers(data_sheets)
                 save_h2h_excel(writer, data_sheets)  
@@ -156,8 +151,4 @@ def make_h2hs(df):
     data = collect_data(df)
     df = df[['Competitor','Tournament','Event','Code','P1','P2','P3','F1','F2','F3','F4','F5','S1','S2','S3','Sc1','Sc2','Sc3','ScF','ScS']]
     data, prelim_data = run_pairwise_comparisons(df, data)
-    data == prelim_data
     h2h_event_sheets(data, prelim_data)
-
-
-
