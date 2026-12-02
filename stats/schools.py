@@ -1,9 +1,8 @@
 """
 Uses:
-    -Results by Entry.xlsx     [fka: Results.xlsx]
-    
+    - Proto-Results by Entry
 Creates:
-    -Stats by School.xlsx      [fka: School Ranks.xlsx]
+    -Stats by School.xlsx
 """
 
 import pandas as pd
@@ -37,7 +36,6 @@ def get_event_group_stats(data, school_name):
         data[school_name]['POI'] + 
         data[school_name]['POE']
         )/4
-    
     return data
 
 
@@ -49,13 +47,11 @@ def _pooled_ranks(frame, cols):  #CLAUDE
 
 def get_school_stats(df, champs=False):  #CLAUDE
     EVENTS = EVENT_LIST + ['Group', 'PA', 'Interp']
-
     if champs:
-        df = df[df['Break'] == 1]   # filter BEFORE grouping (see note below)
+        df = df[df['Break'] == 1]   # filter BEFORE grouping
         rank_cols = ['F1', 'F2', 'F3', 'F4', 'F5']
     else:
         rank_cols = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']
-
     data = {}
     for school_name, df_school in progress(df.groupby('Tm')):
         row = {}
@@ -71,23 +67,20 @@ def get_school_stats(df, champs=False):  #CLAUDE
         if len(ranks) > 0:
             row['AvgRk'] = round(np.mean(ranks), 4)
             row['SDRk'] = round(np.std(ranks), 4)
-
         for event_name, df_event in df_school.groupby('Event'):
             ranks = _pooled_ranks(df_event, rank_cols)
             if len(ranks) > 0:
                 row[event_name] = round(np.mean(ranks), 4)
-
         data[school_name] = row
         data = get_event_group_stats(data, school_name)
-
     df_schools = pd.DataFrame(data).transpose().reset_index()
     df_schools.rename({'index': 'Team'}, axis=1, inplace=True)
     return df_schools
 
+
 def save_stats_by_school(df_schools, df_schools_champs):
     df_schools = add_header_row(df_schools)
     df_schools_champs = add_header_row(df_schools_champs)
-    
     writer = pd.ExcelWriter(ROOT + r'\Code\Stats by School.xlsx', engine='xlsxwriter')
     write_sheet(writer, df_schools, "Prelims", "school_stats", index=False, header=None)
     write_sheet(writer, df_schools_champs, "Champs", "school_stats", index=False, header=None)
