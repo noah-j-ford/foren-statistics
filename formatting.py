@@ -20,8 +20,6 @@ ROTATED_HEADER = {  # ROTATED header, for h2h sheets (?)
     "rotation": 90,
     }
 
-
-
 LAYOUTS = {
     "results_by_entry": {"cols": {
         'A:B':4, 'C:C':3, 'D:F':4, 'G:G':3, 'H:H':12, 'I:K':1, 'L:N':3,'O:O':8, 'P:R':1, 'S:V':3,
@@ -61,6 +59,7 @@ LAYOUTS = {
         }, "rotated_header": True},
     
 }
+
 
 def write_sheet(writer, df, sheet_name, layout, **to_excel_kwargs):
     spec = LAYOUTS[layout]

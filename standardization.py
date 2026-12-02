@@ -1,14 +1,12 @@
 """
 Uses:
-    Standardization.xlsx
+    - Standardization.xlsx
 """
 
+import pandas as pd
 import difflib
 import re
 from functools import lru_cache
-
-import pandas as pd
-
 from config import YEAR, NAME_CORRECTIONS_PATH
 
 # ======================================================================
@@ -32,7 +30,6 @@ def load_name_corrections(path=NAME_CORRECTIONS_PATH):
         'districts': _rules_to_dict(sheets["Schools"], "Standardized", f"District {YEAR}"),
         'dropped': sheets["Dropped"],
     }
-
 
 # ======================================================================
 # Event names: rules + fuzzy fallback
@@ -126,12 +123,10 @@ def _match_event(name, keep_novice, on_unmatched):
     reason = "ambiguous (" + ", ".join(sorted(codes)) + ")" if codes else "no match"
     raise EventMatchError(f"Could not standardize event name {name!r}: {reason}")
 
-
 # ======================================================================
 # Standardizer
 # ======================================================================
 
-#Add in a rule of "If string starts with 'Mc', capitalize 3rd letter (McCormick, McKnight, etc.)
 class Standardizer:
     def __init__(self):
         # Sensitive lookups come from the private Excel file

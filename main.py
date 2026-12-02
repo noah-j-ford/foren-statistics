@@ -10,6 +10,7 @@ import stats.elo as elo
 import stats.depthchart as dpt
 from reports.timing import Stages, STAGE_NAMES
 
+
 def update_4n6():
     stages = Stages(STAGE_NAMES)
     
@@ -29,7 +30,6 @@ def update_4n6():
     with stages.stage('Attaching sections to entries...'):  # 11.94%
         results_by_entry = attach_sections.to_entries(results_by_entry, sections_by_room)
 
-    
     #### JUDGES (Rounds, Ballots, Error scores)
     with stages.stage('Creating sections by judge...'):  # 34.19%
         sections_by_judge = stats.judges.create_sections_by_judge(results_by_entry, sections_by_judge)
@@ -53,5 +53,3 @@ def update_4n6():
 
 if __name__ == "__main__":
     update_4n6()
-
-
