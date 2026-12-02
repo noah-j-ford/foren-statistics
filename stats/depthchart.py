@@ -38,10 +38,6 @@ def calculate_depth_points(df):
         df['ChampsTotal']*2 +  # Champs Breaks
         df['HonorsTotal']  # Honors Breaks
     )
-    # df['Champs Points'] = round((6-df['AvgChampsPlacement']+1)*df['ChampsTotal']).fillna(0)
-    # df['Depth Points'] = df['Depth Points'] + df['Champs Points']
-    # df['HonorsTotal'] = df['BreakTotal'] - df['ChampsTotal']
-    # df['Depth Points'] = df['Depth Points'] + df['ChampsTotal']*2 + df['HonorsTotal']
     df['Depth Points'] = pd.to_numeric(df['Depth Points'], errors='coerce')
     df.drop(['HonorsTotal'], axis=1, inplace=True)
     return df
@@ -56,11 +52,9 @@ def drop_dropped_students(df):
 def attach_elo_scores(df, df_elo, only_mn):
     if only_mn:
         df_elo = df_elo[df_elo['Tm'] == 'MN'].reset_index(drop=True)
-        
     df_elo['ID'] = df_elo['Competitor']+df_elo['Event']
     df_elo.index = df_elo['ID']
     data = df_elo[['ELO']].to_dict()['ELO']
-    
     df['ID'] = df['Competitor']+df['Event']
     df['ELO'] = df['ID'].map(data)
     df.drop(['ID'], axis=1, inplace=True)
@@ -105,7 +99,7 @@ def save_depthchart(df, only_mn=True):
         df['Competitor'] = df['Competitor'].apply(std.standardize_name)
         df_event.rename({'Competitor': event_name}, axis=1, inplace=True)
         df_event.drop(['Event'], axis=1, inplace=True)
-        df_event.sort_values(['Depth Points','Average Rank'],
+        df_event.sort_values(['Depth Points', 'Average Rank'],
                              ascending=[False, True],
                              inplace=True)
         write_sheet(writer, df_event, event_name, layout="depth_chart", index=False)
@@ -115,9 +109,9 @@ def save_depthchart(df, only_mn=True):
 def make_depth_chart(df, df_elo, only_mn=True):
     if only_mn:
         df = df[df['Tm'] == 'MN'].reset_index(drop=True)
-    df = df[['Event', 'Competitor','Champs%','Break%','AvgRk','AvgChampsPlacement',
-             'TournamentTotal','BreakTotal','ChampsTotal','Ballots',
-             '1s','2s','3s','4s','5s','6s']]
+    df = df[['Event', 'Competitor', 'Champs%', 'Break%', 'AvgRk', 'AvgChampsPlacement',
+             'TournamentTotal', 'BreakTotal', 'ChampsTotal', 'Ballots',
+             '1s', '2s', '3s', '4s', '5s', '6s']]
     df['Total Rank'] = round(df['AvgRk'] * df['Ballots'])
     df['Total Champs Rank'] = round(df['ChampsTotal'] * df['AvgChampsPlacement'])
     df = calculate_depth_points(df)
