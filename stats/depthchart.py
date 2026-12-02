@@ -6,6 +6,7 @@ Creates:
     Depth Chart.xlsx
     Depth Chart (Statewide).xlsx
 """
+
 import warnings
 import pandas as pd
 from standardization import Standardizer
@@ -23,24 +24,26 @@ def calculate_depth_points(df):
         (6-Avg Champs Rank+1) * Champs Breaks +
         2(Champs Breaks) + (Honors Breaks)
     """
-    
     for col in ['1s', '2s', '3s', '4s', '5s', '6s', 'AvgChampsPlacement', 'ChampsTotal']:
         df[col] = pd.to_numeric(df[col], errors='coerce')
+    df['HonorsTotal'] = df['BreakTotal'] - df['ChampsTotal']
     df['Depth Points'] = (
         df['1s']*6 + 
         df['2s']*5 + 
         df['3s']*4 +
         df['4s']*3 + 
         df['5s']*2 + 
-        df['6s']*1
+        df['6s']*1 +
+        round((6-df['AvgChampsPlacement']+1)*df['ChampsTotal']).fillna(0) +  # Champs Points
+        df['ChampsTotal']*2 +  # Champs Breaks
+        df['HonorsTotal']  # Honors Breaks
     )
-    df['Champs Points'] = round((6-df['AvgChampsPlacement']+1)*df['ChampsTotal']).fillna(0)
-    df['Depth Points'] = df['Depth Points'] + df['Champs Points']
-
-    df['HonorsTotal'] = df['BreakTotal'] - df['ChampsTotal']
-    df['Depth Points'] = df['Depth Points'] + df['ChampsTotal']*2 + df['HonorsTotal']
-
+    # df['Champs Points'] = round((6-df['AvgChampsPlacement']+1)*df['ChampsTotal']).fillna(0)
+    # df['Depth Points'] = df['Depth Points'] + df['Champs Points']
+    # df['HonorsTotal'] = df['BreakTotal'] - df['ChampsTotal']
+    # df['Depth Points'] = df['Depth Points'] + df['ChampsTotal']*2 + df['HonorsTotal']
     df['Depth Points'] = pd.to_numeric(df['Depth Points'], errors='coerce')
+    df.drop(['HonorsTotal'], axis=1, inplace=True)
     return df
 
 
@@ -48,24 +51,6 @@ def drop_dropped_students(df):
     df = df[~df['Competitor'].astype(str).isin(std.dropped[YEAR].dropna())]
     df.reset_index(drop=True, inplace=True)
     return df
-
-
-def save_depthchart(df, only_mn=True):
-    if only_mn:
-        df = drop_dropped_students(df)
-    
-    statewide = "" if only_mn else " (Statewide)"
-    writer = pd.ExcelWriter(ROOT + rf'\Depth Chart{statewide}.xlsx', engine='xlsxwriter')
-    
-    for event_name, df_event in progress(df.groupby('Event')):
-        df['Competitor'] = df['Competitor'].apply(std.standardize_name)
-        df_event.rename({'Competitor': event_name}, axis=1, inplace=True)
-        df_event.drop(['Event'], axis=1, inplace=True)
-        df_event.sort_values(['Depth Points','Average Rank'],
-                             ascending=[False, True],
-                             inplace=True)
-        write_sheet(writer, df_event, event_name, layout="depth_chart", index=False)
-    writer.close()
 
 
 def attach_elo_scores(df, df_elo, only_mn):
@@ -93,7 +78,7 @@ def clean_for_display(df):
     Total Entries = "TournamentTotal"
     Break% = "Champs%"
     """
-    df.drop(['HonorsTotal','BreakTotal','1s','2s','3s','4s','5s','6s','Break%'],
+    df.drop(['BreakTotal', '1s', '2s', '3s', '4s', '5s', '6s', 'Break%'],
             axis=1, inplace=True)
     df = df.reindex(
         ['Event', 'Competitor', 'Depth Points', 'Ballots', 'Total Rank', 'AvgRk', 'ChampsTotal',
@@ -109,6 +94,22 @@ def clean_for_display(df):
         'Champs%':'Break %'},
         axis=1, inplace=True)
     return df
+
+
+def save_depthchart(df, only_mn=True):
+    if only_mn:
+        df = drop_dropped_students(df)
+    statewide = "" if only_mn else " (Statewide)"
+    writer = pd.ExcelWriter(ROOT + rf'\Depth Chart{statewide}.xlsx', engine='xlsxwriter')
+    for event_name, df_event in progress(df.groupby('Event')):
+        df['Competitor'] = df['Competitor'].apply(std.standardize_name)
+        df_event.rename({'Competitor': event_name}, axis=1, inplace=True)
+        df_event.drop(['Event'], axis=1, inplace=True)
+        df_event.sort_values(['Depth Points','Average Rank'],
+                             ascending=[False, True],
+                             inplace=True)
+        write_sheet(writer, df_event, event_name, layout="depth_chart", index=False)
+    writer.close()
 
 
 def make_depth_chart(df, df_elo, only_mn=True):

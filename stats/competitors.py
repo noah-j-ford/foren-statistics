@@ -221,14 +221,12 @@ def get_competitor_stats_and_scores(df):
             df_competitor.columns)))
         df_competitors = pd.concat([df_competitors, df_temp], axis=0)
     df_competitors.columns = columns
-    df_competitors.reset_index(drop=True,inplace=True)
+    df_competitors.reset_index(drop=True, inplace=True)
     
     df_competitors = dpt.calculate_depth_points(df_competitors)
     df_competitors['Depth Points'] = round(df_competitors['Depth Points'])
     df_competitors.rename({'Depth Points':'DepthPts'}, axis=1, inplace=True)
-    
-    df_competitors.drop(['INDEX','Outperformed','Champs Points', 'HonorsTotal'],
-                        axis=1, inplace=True)
+    df_competitors.drop(['INDEX', 'Outperformed'], axis=1, inplace=True)
     return df_competitors
 
 
