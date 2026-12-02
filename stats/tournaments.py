@@ -1,15 +1,15 @@
 """
 Uses:
-    -Results by Entry.xlsx     [fka: Results.xlsx]
-    
+    - Proto-Results by Entry
 Creates:
-    -Stats by Tournament.xlsx  [fka: Tournament Sizes.xlsx]
+    - Stats by Tournament.xlsx
 """
 
 import pandas as pd
 from config import YEAR, ROOT, EVENT_LIST, TOURNAMENTS
-from utils import evaluate_tournament_toc_score
+import utils as util
 from reports.timing import progress
+
 
 def count_unique_values(df, col):
     return len(set(df[col]))
@@ -24,7 +24,7 @@ def get_nietoc_scores(df):
                 x = x*4
             elif event_name == 'DUO':
                 x = x*2
-            x = evaluate_tournament_toc_score(x)
+            x = util.evaluate_tournament_toc_score(x)
             data.append(x)
         df[event_name+'Pt'] = data    
     return df
@@ -41,12 +41,10 @@ def get_tournament_stats(df):
                     }
                 }
             )
-        
         data[tournament_name]['Order'] = TOURNAMENTS[YEAR].get(tournament_name)                                                                        
         data[tournament_name]['Schools'] = count_unique_values(df_tournament, 'Tm')
         data[tournament_name]['Competitors'] = count_unique_values(df_tournament, 'Competitor')
         data[tournament_name]['Entries'] = len(df_tournament['Competitor'])
-        
         event_groups = df_tournament.groupby('Event')
         for event_name in EVENT_LIST:
             try:
@@ -59,6 +57,7 @@ def get_tournament_stats(df):
     df_tournaments.sort_values(['Order'], inplace=True)
     df_tournaments = get_nietoc_scores(df_tournaments)
     return df_tournaments
+
 
 def create_stats_by_tournament(df):
     df_tournaments = get_tournament_stats(df)
