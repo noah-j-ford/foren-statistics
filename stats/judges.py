@@ -1,14 +1,11 @@
 """
 Uses:
-    Sections by Judge.xlsx
-    Results by Entry.xlsx
-    Judge Comment Length (Raw Format).xlsx
-
-Updates:
-    Sections by Judge.xlsx
-
+    - Judge Comment Length (Raw Format).xlsx
+    - Results by Entry.xlsx
+    - Proto-Sections by Judge
 Creates:
-    Stats by Judges.xlsx
+    - Sections by Judge.xlsx
+    - Stats by Judges.xlsx
 """
 
 import warnings
@@ -17,7 +14,7 @@ import pandas as pd
 import numpy as np
 from standardization import Standardizer
 import utils as util
-from config import ROOT
+from config import ROOT, NAT_QUALS_SHEETS
 from formatting import write_sheet
 from reports.timing import progress
 std = Standardizer()
@@ -32,7 +29,6 @@ ROUND_RANK_PREFIXES = {
     ('Semifinal', 3): ['S1', 'S2', 'S3'],
 }
 
-NAT_QUALS = ['NQ_N', 'NQ_N DX', 'NQ_S', 'NQ_S DX']
 
 def create_judge_sections(df):
     for i, row in df.iterrows():
@@ -45,12 +41,10 @@ def create_judge_sections(df):
             df.loc[i, speakers] = filled_row[speakers]
     return df
 
+
 def create_reference_dict(df):    
-    # List of columns we want to build dictionaries for.
     metrics = ['Competitor', 'Cume_P', 'Cume_F', 'PrelimResult',
                'FinalResult', 'P1', 'P2', 'P3', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3']
-    
-    # Build the nested dictionary
     data = {}
     for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
         data[tournament_name] = {}
@@ -58,7 +52,6 @@ def create_reference_dict(df):
             metric: dict(zip(df_event['Code'], df_event[metric]))
             for metric in metrics
         }
-            
     return data
 
 
@@ -89,6 +82,7 @@ def filter_to_exact_section(df, row):
     temp = temp.reset_index()
     return temp
 
+
 def determine_ranks_list(df, row, i):
     previous_round_of_event_at_tournament_had_two_judges = False   
     temp = filter_to_exact_section(df, row)
@@ -99,7 +93,7 @@ def determine_ranks_list(df, row, i):
         if (row['Round'], len(temp)) in ROUND_RANK_PREFIXES:
             if row['Sect.'] == 'Semifinal':
                 prefixes = ['S1', 'S2', 'S3']
-            elif row['Round'] == '2' and row['Tournament'] in NAT_QUALS:
+            elif row['Round'] == '2' and row['Tournament'] in NAT_QUALS_SHEETS:
                 prefixes = ['P3', 'P4']
             else:
                 prefixes = ROUND_RANK_PREFIXES[(row['Round'], len(temp))]
@@ -138,7 +132,6 @@ def clean_judge_expanded(df):
     return df
 
 
-#### Judge Evaluation Functions
 def sum_rank_gaps(result, exp=1):
     total = 0
     a = result[0]
@@ -212,7 +205,6 @@ def create_judge_sheet(df):
         data['Ballots'].append(count_ballots(df_judge))
         data['Score'].append(df_judge['Score'].mean())
         data['Squared'].append(df_judge['Squared'].mean())
-        #to do: # of finals judged, # of rounds of each event judged, error by event
     df_judges = pd.DataFrame(data)
     df_judges = df_judges.sort_values(by=['Rounds'], ascending=False)
     return df_judges
@@ -261,8 +253,8 @@ def combine_ballots_and_error(df_ballots, df_judges):
     df_judges = df_judges.sort_values(['Judge']).reset_index(drop=True)
     df_judges = df_judges.rename({'Ballots':'Ballots_Varsity'}, axis=1)
     varsity_judges = df_judges['Judge'].to_list()
+    #Drop judges who have not judged any varsity rounds (but have judged novice rounds)
     df_ballots = df_ballots[df_ballots['Judge_2'].isin(varsity_judges)].reset_index(drop=True)
-        #Drop judges who have not judged any varsity rounds (but have judged novice rounds)
     df = pd.concat([df_judges, df_ballots], axis=1)
     df.drop(['Judge_2'], axis=1, inplace=True)
     return df
