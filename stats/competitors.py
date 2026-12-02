@@ -12,7 +12,7 @@ import numpy as np
 from standardization import Standardizer
 import stats.depthchart as dpt
 from config import ROOT
-from utils import evaluate_tournament_toc_score
+import utils as util
 from formatting import write_sheet
 from reports.timing import progress
 warnings.filterwarnings('ignore')
@@ -40,12 +40,12 @@ def get_competitor_stats_by_event(df):
     for event_name, df_event in df.groupby('Event'):
         data = {}
         df_event.sort_values(['INDEX'], ascending=False, inplace=True)
-        columns = {'TournamentTotal':[], 'BreakTotal':[], 'ChampsTotal':[], 'Break%':[],
-                   'Champs%':[], 'AvgRk':[], 'AvgChampsRk':[], 'AvgPercentile':[], 
-                   'AvgOutperformed':[], 'AvgChampsPlacement':[], '1s':[], '2s':[],
-                   '3s':[], '4s':[], '5s':[], '6s':[], '1%':[], '2%':[], '3%':[], '4%':[],
-                   '5%':[], '6%':[], 'Up%':[], 'Ballots':[], 'AvgFinalResult':[],
-                   'AvgEntrySize':[], 'TOCPtsTotal':[], 'AvgTOCPts':[]} # !!!
+        columns = util.create_container(
+            ['TournamentTotal', 'BreakTotal', 'ChampsTotal', 'Break%', 'Champs%', 
+             'AvgRk', 'AvgChampsRk', 'AvgPercentile', 'AvgOutperformed', 'AvgChampsPlacement', 
+             '1s', '2s', '3s', '4s', '5s', '6s', '1%', '2%', '3%', '4%', '5%', '6%', 'Up%',
+             'Ballots', 'AvgFinalResult', 'AvgEntrySize', 'TOCPtsTotal', 'AvgTOCPts']
+            )
         for i, row in df_event.iterrows():
             competitor_name = row['Competitor']
             if competitor_name not in data:
@@ -120,7 +120,7 @@ def get_competitor_stats_by_event(df):
             else:
                 multiplier=1
             entry_size_toc = df_event['EntrySize'][i]*multiplier
-            toc_pt = evaluate_tournament_toc_score(entry_size_toc)
+            toc_pt = util.evaluate_tournament_toc_score(entry_size_toc)
             data[competitor_name]['TOCPtsList'].append(toc_pt)
             data[competitor_name]['TOCPtsTotal'] = sum(data[competitor_name]['TOCPtsList'])
             data[competitor_name]['AvgTOCPts'] = round(np.mean(data[competitor_name]['TOCPtsList']),3)
