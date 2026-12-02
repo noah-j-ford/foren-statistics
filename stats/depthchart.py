@@ -15,6 +15,7 @@ from reports.timing import progress
 warnings.filterwarnings('ignore')
 std = Standardizer()
 
+
 def calculate_depth_points(df):
     """
     Depth Points:
@@ -42,10 +43,12 @@ def calculate_depth_points(df):
     df['Depth Points'] = pd.to_numeric(df['Depth Points'], errors='coerce')
     return df
 
+
 def drop_dropped_students(df):
     df = df[~df['Competitor'].astype(str).isin(std.dropped[YEAR].dropna())]
     df.reset_index(drop=True, inplace=True)
     return df
+
 
 def save_depthchart(df, only_mn=True):
     if only_mn:
@@ -64,6 +67,7 @@ def save_depthchart(df, only_mn=True):
         write_sheet(writer, df_event, event_name, layout="depth_chart", index=False)
     writer.close()
 
+
 def attach_elo_scores(df, df_elo, only_mn):
     if only_mn:
         df_elo = df_elo[df_elo['Tm'] == 'MN'].reset_index(drop=True)
@@ -76,6 +80,7 @@ def attach_elo_scores(df, df_elo, only_mn):
     df['ELO'] = df['ID'].map(data)
     df.drop(['ID'], axis=1, inplace=True)
     return df
+
 
 def clean_for_display(df):
     """
@@ -104,6 +109,7 @@ def clean_for_display(df):
         'Champs%':'Break %'},
         axis=1, inplace=True)
     return df
+
 
 def make_depth_chart(df, df_elo, only_mn=True):
     if only_mn:
