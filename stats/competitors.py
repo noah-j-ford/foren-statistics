@@ -1,11 +1,10 @@
 """
 Uses:
-    -Results by Entry.xlsx     [fka: Results.xlsx]
-        11/12/26 I believe this is not saved yet at this point in execution?
-    
+    - Proto-Results by Entry    
 Creates:
-    -Stats by Competitor.xlsx  [fka: Competitor Stats.xlsx]
+    - Stats by Competitor.xlsx
 """
+
 import re
 import warnings
 import pandas as pd
@@ -20,7 +19,6 @@ warnings.filterwarnings('ignore')
 std = Standardizer()
 
 
-#### So much processing.
 def group_events_by_tournament(df):
     df_tournaments = pd.DataFrame()
     for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
@@ -30,10 +28,12 @@ def group_events_by_tournament(df):
         df_tournaments = pd.concat([df_tournaments, df_event],axis=0)
     return df_tournaments
 
+
 def group_competitors_by_tournament(df):  # Claude
     df = df.sort_values(['Tournament', 'Competitor'], kind='stable')
     df['IEs'] = df.groupby(['Tournament', 'Competitor'])['Tournament'].transform('size')
     return df
+
 
 def get_competitor_stats_by_event(df):
     df_competitors = pd.DataFrame()
@@ -135,6 +135,7 @@ def get_competitor_stats_by_event(df):
         df_competitors = pd.concat([df_competitors,df_event],axis=0)
     return df_competitors
 
+
 def calculate_average_champs_placement(df):
     data = []
     for i, row in df.iterrows():
@@ -145,11 +146,13 @@ def calculate_average_champs_placement(df):
     df['Champs_Rd_Rk'] = data
     return df
 
+
 def save_results_by_entry(df):
     #### Need to adjust column widths for F4, F5 (maybe?)
     writer = pd.ExcelWriter(ROOT + r'\Results by Entry.xlsx', engine='xlsxwriter')
     write_sheet(writer, df, 'Results', layout="results_by_entry", index=False)
     writer.close()
+
 
 def get_expanded_stats(df):
     #Takes DUO/OID and sorts members alphabetically, reduces into comma-separated lists
@@ -189,6 +192,7 @@ def get_expanded_stats(df):
     df = df.reindex(columns=stat_order)
     return df
 
+
 def get_competitor_stats_and_scores(df):
     #Drop single tournament stats
     df.drop(['Tournament','EntrySize','Break','Percentile','P1','P2','P3','P4',
@@ -226,6 +230,7 @@ def get_competitor_stats_and_scores(df):
     df_competitors.drop(['INDEX','Outperformed','Champs Points', 'HonorsTotal'],
                         axis=1, inplace=True)
     return df_competitors
+
 
 def create_stats_by_competitor(df):
     df = get_expanded_stats(df)
