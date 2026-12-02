@@ -170,7 +170,7 @@ def pull_out_div_from_prelims(df):
 
 
 def push_div_column_for_group_events_secondary(df):
-    if len(df['Division'].value_counts()) > 3: #There's more than 'Novice','Varsity',NaN
+    if len(df['Division'].value_counts()) > 3: #There's more than 'Novice', 'Varsity', NaN
         for event_name in ['DUO','OID','Duet']: 
             if event_name in df['Event'].to_list():
                 #Creates list of indices of that event    
@@ -192,9 +192,9 @@ def add_blank_columns(df):
             df[column] = '' #appends blank column to end of df
             if column == 'Division':
                 if 'Varsity' in df['Prelims'].to_list():
-                #There are events which had combined novice/varsity while DI (top of sheet)
-                #did not; need to find the rows that have Division stored in 'Prelims' (P1)
-                #column and pop that information out into a new Division column
+                    #There are events which had combined novice/varsity while DI (top of sheet)
+                    #did not; need to find the rows that have Division stored in 'Prelims' (P1)
+                    #column and pop that information out into a new Division column
                     df = pull_out_div_from_prelims(df)
     return df
 

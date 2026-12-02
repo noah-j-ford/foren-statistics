@@ -44,7 +44,6 @@ TOURNAMENTS = {
     },
 }
 
-
 NO_JUDGE_SHEETS = ["SFL", "NQ_N", "NQ_N DX", "NQ_S", "NQ_S DX", "A3", "A4"]
 NE_NORTH_SCHOOLS = ['MN','LSW','MW','Norf','Fre','OBVH','Scotus','Marian','Benn','MS']
 NAT_QUALS_SHEETS = ['NQ_N', 'NQ_N DX', 'NQ_S', 'NQ_S DX']

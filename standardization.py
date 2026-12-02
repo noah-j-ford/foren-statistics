@@ -21,7 +21,7 @@ def _rules_to_dict(df, col1, col2):
 
 @lru_cache(maxsize=1)
 def load_name_corrections(path=NAME_CORRECTIONS_PATH):
-    """Reads Name Corrections.xlsx once per process, no matter how many Standardizers are created."""
+    """Reads Standardization.xlsx once no matter how many Standardizers are created."""
     sheets = pd.read_excel(path, sheet_name=None, dtype=str)
     return {
         'names': _rules_to_dict(sheets["Names"], "Raw Text", "Standardized"),
@@ -101,7 +101,8 @@ def _event_codes(name):
         for token in text.split():
             if len(token) < _MIN_FUZZY_LEN:
                 continue
-            close = difflib.get_close_matches(token, _EVENT_FUZZY_KEYWORDS, n=1, cutoff=_FUZZY_CUTOFF)
+            close = difflib.get_close_matches(token, _EVENT_FUZZY_KEYWORDS, n=1,
+                                              cutoff=_FUZZY_CUTOFF)
             if close:
                 codes.add(_EVENT_FUZZY_KEYWORDS[close[0]])
     return codes, novice
@@ -149,7 +150,8 @@ class Standardizer:
         """
         Standardizes an event name to DI, HI, POE, POI, DUO, OID, OO, INF, ENT, EXT, or IMP.
         keep_novice=True returns "N-<code>" for novice events.
-        on_unmatched="raise" raises EventMatchError for unknown names; "return" passes the raw name through.
+        on_unmatched="raise" raises EventMatchError for unknown names;
+                     "return" passes the raw name through.
         """
         return _match_event(name, keep_novice, on_unmatched)
 

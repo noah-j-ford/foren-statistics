@@ -32,7 +32,8 @@ def update_4n6():
 
     #### JUDGES (Rounds, Ballots, Error scores)
     with stages.stage('Creating sections by judge...'):  # 34.19%
-        sections_by_judge = stats.judges.create_sections_by_judge(results_by_entry, sections_by_judge)
+        sections_by_judge = stats.judges.create_sections_by_judge(results_by_entry,
+                                                                  sections_by_judge)
     with stages.stage('Getting stats by judge...'):  # 3.55%
         stats.judges.create_stats_by_judge(sections_by_judge)
 

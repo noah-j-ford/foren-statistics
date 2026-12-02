@@ -9,11 +9,9 @@ Uses:
     
 Updates:
     Sections by Room.xlsx             [fka: Sections (ELO).xlsx]
-
 Creates:
     ELO.xlsx
     ELO ({most_recent_tournament}).xlsx
-    
 """
 
 import os
@@ -43,7 +41,11 @@ def create_elo_sections_sheet(df_results, df_sections):
     df_sections = map_tournament_order_onto_spreadsheet(df_sections)    
     for num in [f'{i+1}' for i in range(8)]:
         df_sections[f'Sp{num}'] = df_sections[f'Sp{num}'].fillna('').astype(str)
-        df_sections[f'ID{num}'] = df_sections['Tournament'] + df_sections['Event'] + df_sections[f'Sp{num}']
+        df_sections[f'ID{num}'] = (
+            df_sections['Tournament'] + 
+            df_sections['Event'] + 
+            df_sections[f'Sp{num}']
+            )
     for num in [f'{i+1}' for i in range(8)]:  
         df_sections[f'Name{num}'] = df_sections[f'ID{num}'].map(id_dict)
     
@@ -57,7 +59,7 @@ def create_elo_sections_sheet(df_results, df_sections):
         }
 
     for i, row in df_sections.iterrows():
-        rd, sect, tournament_name, judge_count = [row['Round'], row['Sect.'], row['Tournament'], row['JudgeCount']]
+        rd = str(row['Round'])
         ########### FINALS ###################3
         if rd == 'Final':
             for num in ranks['RkA']: #1, 2, 3, 4, 5, 6, 7, 8
@@ -65,7 +67,7 @@ def create_elo_sections_sheet(df_results, df_sections):
                     ranks['RkA'][num].append(data['F1'][row[f'ID{num}']])
                 except KeyError: #Finals section is smaller than 8
                     ranks['RkA'][num].append('')
-            if sect == 'Champs':
+            if row['Sect.'] == 'Champs':
                 for num in ranks['RkA']:
                     try:
                         ranks['RkB'][num].append(data['F2'][row[f'ID{num}']])                           
@@ -91,8 +93,9 @@ def create_elo_sections_sheet(df_results, df_sections):
                     ranks['RkC'][num].append('')
 
         ###################
-        elif judge_count == 1:
-            if tournament_name not in ['LSW', 'Millard South']:#Flighted tournaments which had 2 judges in the first round of at least 1 event
+        elif row['JudgeCount'] == 1:
+            #Flighted tournaments which had 2 judges in the first round of at least 1 event
+            if row['Tournament'] not in ['LSW', 'Millard South']:
                 for num in ranks['RkA']:
                     ranks['RkB'][num].append('')
                     ranks['RkC'][num].append('')
@@ -100,7 +103,7 @@ def create_elo_sections_sheet(df_results, df_sections):
                         ranks['RkA'][num].append(data[f'P{rd}'][row[f'ID{num}']])
                     except KeyError:
                         ranks['RkA'][num].append('') 
-            elif str(rd) == '1': #If round == 1 and judge_count == 1, that is always P1.
+            elif rd == '1': #If round == 1 and judge_count == 1, that is always P1.
                 for num in ranks['RkA']:
                     ranks['RkB'][num].append('')
                     ranks['RkC'][num].append('')
@@ -118,7 +121,7 @@ def create_elo_sections_sheet(df_results, df_sections):
                         ranks['RkA'][num].append(data['P3'][row[f'ID{num}']])
                     except KeyError:
                         ranks['RkA'][num].append('') 
-        elif tournament_name in ['NQ_N','NQ_S', 'NQ_N DX', 'NQ_S DX']:
+        elif row['Tournament'] in ['NQ_N','NQ_S', 'NQ_N DX', 'NQ_S DX']:
             data_keys = {'1': ('P1', 'P2'), '2': ('P3', 'P4'), '3': ('P5', 'P6')}
             for num in ranks['RkA']:
                 ranks['RkC'][num].append('')
@@ -130,19 +133,19 @@ def create_elo_sections_sheet(df_results, df_sections):
                         ranks['RkA'][num].append('')
                         ranks['RkB'][num].append('')
                 
-        elif judge_count == 2: #There are two judges in this round. It is not a final.
+        elif row['JudgeCount'] == 2: #There are two judges in this round. It is not a final.
             data_keys = {'1': ('P1', 'P2'), '2': ('P2', 'P3')}
             for num in ranks['RkA']:
                 ranks['RkC'][num].append('')
-                if str(rd) in data_keys:
+                if rd in data_keys:
                     try:
-                        ranks['RkA'][num].append(data[data_keys[str(rd)][0]][row[f'ID{num}']])
-                        ranks['RkB'][num].append(data[data_keys[str(rd)][1]][row[f'ID{num}']])
+                        ranks['RkA'][num].append(data[data_keys[rd][0]][row[f'ID{num}']])
+                        ranks['RkB'][num].append(data[data_keys[rd][1]][row[f'ID{num}']])
                     except KeyError:
                         ranks['RkA'][num].append('')
                         ranks['RkB'][num].append('')
         else:
-            print("ERROR?: ", tournament_name, rd, sect, judge_count)
+            print("ERROR?: ", row['Tournament'], rd, row['Sect.'], row['JudgeCount'])
 
     rank_a = pd.DataFrame(ranks['RkA'])   
     rank_a.columns = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8']             
@@ -207,19 +210,20 @@ def calculate_elo_scores(df, elo_data, Elos):
                 for competitor_name in data['Name']:
                     Player = elo_data[event_name][competitor_name]
                     current_elo[competitor_name] = Player.rating
-                competitor_rank_order = [x for _, x in sorted(zip(ballot, data['Name']))]  # !!! make this zip into a util func
-                
-                ordered_elo = [x for _, x in sorted(zip(ballot, current_elo.values()))]  # !!! well, it is only used in elo.py.....
+                competitor_rank_order = [x for _, x in sorted(zip(ballot, data['Name']))]  
+                # !!! make this zip into a util func (well, it is only used in elo.py.....)
+                ordered_elo = [x for _, x in sorted(zip(ballot, current_elo.values()))]
                 if row['Sect.'] == 'Champs':
                     new_elo = Elos['ChampsElo'].get_new_ratings(ordered_elo)
                     new_stable_elo = Elos['StableChampsElo'].get_new_ratings(ordered_elo)
                 else:
                     new_elo = Elos['Elo'].get_new_ratings(ordered_elo)
                     new_stable_elo = Elos['StableElo'].get_new_ratings(ordered_elo)
-                
                 for j, competitor_name in enumerate(competitor_rank_order):
                     Player = elo_data[event_name][competitor_name]
-                    selected_new_elo = new_stable_elo[j] if Player.count_games() >= 20 else new_elo[j]
+                    selected_new_elo = (
+                        new_stable_elo[j] if Player.count_games() >= 20 else new_elo[j]
+                        )
                     if row['Sect.'] in ['Champs', 'Honors', 'Merit', 'Consi', 'Semis']:
                         if selected_new_elo > Player.rating:
                             # Change Elo value ONLY if boosted by the round
@@ -254,8 +258,8 @@ def expand_elo_stats(df_elo, df_competitors):
     for column in df_team.columns:
         data = df_team[[column]].to_dict()[column]
         df_elo[column] = df_elo['Competitor'].map(data)
-        
-    df_stats = df_competitors.loc[:, ['Competitor', 'Event', 'AvgRk', 'AvgChampsRk', 'Up%', 'Break%', 'DepthPts']]
+    df_stats = df_competitors.loc[:, ['Competitor', 'Event', 'AvgRk', 'AvgChampsRk', 'Up%',
+                                      'Break%', 'DepthPts']]
     df_stats['ID'] = df_stats['Competitor']+df_stats['Event']
     df_stats.index = df_stats['ID']
     df_stats.drop(['ID','Competitor','Event'], axis=1, inplace=True)
@@ -263,8 +267,8 @@ def expand_elo_stats(df_elo, df_competitors):
         data = df_stats[[column]].to_dict()[column]
         df_elo[column] = df_elo['ID'].map(data)
     df_elo.drop(['ID'],axis=1,inplace=True)
-    
-    df_elo = df_elo[['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Up%', 'Break%', 'DepthPts', 'Class', 'District']]
+    df_elo = df_elo[['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Up%', 
+                     'Break%', 'DepthPts', 'Class', 'District']]
     return df_elo
 
 
@@ -404,10 +408,14 @@ def attach_h2h_data(writer):
                 data[sheet] = pd.read_excel(path, sheet_name=sheet)
                 data[sheet] = data[sheet].astype(str)
                 data[sheet].index = data[sheet].columns[1:]
-            master[event_name] = data['WinPct'] + ' / ' + data['Net'] + ' / ' + data['Meetings'] + ' / ' + data['Wins']
+            master[event_name] = (
+                data['WinPct'] + ' / ' +
+                data['Net'] + ' / ' + 
+                data['Meetings'] + ' / ' + 
+                data['Wins']
+                )
             master[event_name].drop([0], axis=1, inplace=True)
             master[event_name].replace('nan / 0 / 0 / 0', '-', inplace=True)
-            
             save_h2h_formatting(writer, master[event_name], event_name)  
     writer.close()
 
@@ -417,7 +425,6 @@ def run_elo(stats_by_competitor, sections_by_room, most_recent_tournament=False)
     elo_data = create_full_competitor_dict(stats_by_competitor)
     elo_data = calculate_elo_scores(sections_by_room, elo_data, Elos)
     df_elo = create_elo_spreadsheet(elo_data)
-
     df_elo = expand_elo_stats(df_elo, stats_by_competitor)
     df_elo = add_winpct(df_elo)
     writer = save_elo_formatting(df_elo, most_recent_tournament=most_recent_tournament)

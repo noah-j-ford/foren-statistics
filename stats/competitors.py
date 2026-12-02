@@ -205,7 +205,8 @@ def get_competitor_stats_and_scores(df):
     columns = df.columns.to_list()
     columns.append('TotalOutperformed')
     df_competitors = pd.DataFrame()
-    for (event_name, competitor_name), df_competitor in progress(df.groupby(['Event', 'Competitor'])):
+    for (event_name, competitor_name), df_competitor in progress(df.groupby(['Event',
+                                                                             'Competitor'])):
         df_competitor.sort_values(by=['INDEX'], inplace=True)
         df_competitor['IEs'] = max(df_competitor['IEs'].to_list())
         df_competitor['TotalOutperformed'] = sum(

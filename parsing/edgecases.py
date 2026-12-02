@@ -109,9 +109,8 @@ def process_df_semis(df):
     df = util.drop_nan_rows(df, 3)  #drops semifinalist rows not in that section (and are thus nan)
 
     columns = df.iloc[0,:].to_list()
-    [columns[-4], columns[-3], columns[-2], columns[-1]] = ['Event', 'Tournament', 'Break', 'Semi_Sec']
-
-    [columns[3], columns[4], columns[5]] = ['S1','S2','S3']
+    columns[-4], columns[-3], columns[-2], columns[-1] = 'Event', 'Tournament', 'Break', 'Semi_Sec'
+    columns[3], columns[4], columns[5] = 'S1','S2','S3'
 
     df.columns = columns
     df = util.drop_headers(df, columns[0])  # drop table headers
@@ -139,9 +138,7 @@ def create_finals_list(df):
     break_codes = {
         "Final":1, "Next-in Final":2, "Merit Final":3, "Consolation Final":4, "Semifinal":5,
         }
-
-    finals_list, finals_name = [[],""]
-    
+    finals_list, finals_name = [], ""
     for i, row in df.iterrows():
         cell = row[0]
         if cell.endswith(' round'):
@@ -174,9 +171,9 @@ def process_df_elim(df, sheet, tournament_name):
 
 
 def append_semi_and_finals_data(df, df_finals, df_semis):
-    for df_temp in [df, df_finals, df_semis]:
-        df_temp['Event'] = df_temp['Event'].astype(str).str.upper()  # "INF" was converted to infinity
-        df_temp['ID'] = df_temp['Code'] + df_temp['Event']
+    for temp in [df, df_finals, df_semis]:
+        temp['Event'] = temp['Event'].astype(str).str.upper()  # "INF" was converted to infinity
+        temp['ID'] = temp['Code'] + temp['Event']
     df_finals.index = df_finals['ID']
     df_semis.index = df_semis['ID']
 
@@ -184,12 +181,10 @@ def append_semi_and_finals_data(df, df_finals, df_semis):
         ['F1', 'F2', 'F3', 'Cume_F', 'Recips_F', 'FinalResult', 'F4', 'F5', 'Cume_TOTAL', 
          'Recips_TOTAL']
         )
-                                        
     data_semis = util.create_container(
         ['S1', 'S2', 'S3', 'Cume_S', 'Recips_S', 'Cume_ST', 'Recips_ST', 'Semi_Sec', 'Semi_Rd_Rk',
          'Semi_Result']
         )
-
     for i, row in df.iterrows():
         ID = row['ID']
         for column, f_list in data_finals.items():
