@@ -79,13 +79,13 @@ def clean_for_display(df):
          'Total Champs Rank', 'AvgChampsPlacement', 'TournamentTotal', 'Champs%'],
         axis=1)
     df.rename(
-        {'Ballots':'Rounds',
-        'AvgRk':'Average Rank',
+        {'Ballots': 'Rounds',
+        'AvgRk': 'Average Rank',
         'AvgChampsPlacement': 'Average Rank (F)',
-        'ChampsTotal':'Finals',
-        'Total Champs Rank':'Total Rank (F)',
-        'TournamentTotal':'Total Entries',
-        'Champs%':'Break %'},
+        'ChampsTotal': 'Finals',
+        'Total Champs Rank': 'Total Rank (F)',
+        'TournamentTotal': 'Total Entries',
+        'Champs%': 'Break %'},
         axis=1, inplace=True)
     return df
 
