@@ -51,14 +51,8 @@ def drop_dropped_students(df):
 
 def attach_elo_scores(df, df_elo, only_mn):
     if only_mn:
-        df_elo = df_elo[df_elo['Tm'] == 'MN'].reset_index(drop=True)
-    df_elo['ID'] = df_elo['Competitor']+df_elo['Event']
-    df_elo.index = df_elo['ID']
-    data = df_elo[['ELO']].to_dict()['ELO']
-    df['ID'] = df['Competitor']+df['Event']
-    df['ELO'] = df['ID'].map(data)
-    df.drop(['ID'], axis=1, inplace=True)
-    return df
+        df_elo = df_elo[df_elo['Tm'] == 'MN']
+    return df.merge(df_elo[['Event', 'Competitor', 'ELO']], on=['Event', 'Competitor'], how='left')
 
 
 def clean_for_display(df):
