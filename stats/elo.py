@@ -16,6 +16,7 @@ Creates:
 
 import os
 import pandas as pd
+import numpy as np
 from multielo import MultiElo, Player
 from config import EVENT_LIST, ROOT, YEAR, TOURNAMENTS, BASE_RATING, K_VALUE, D_VALUE, EXP
 from formatting import write_sheet
@@ -29,130 +30,80 @@ def map_tournament_order_onto_spreadsheet(df):
 
 
 def create_elo_sections_sheet(df_results, df_sections):
-    df_results['Code'] = df_results['Code'].astype(str)
-    # after changing the pipeline to minimize excel read/writes, Unique_ID broke because Tournament
-    # was changed to `category` dtype somewhere earlier
-    df_results['Tournament'] = df_results['Tournament'].astype(str)
-    df_results['Unique_ID'] = df_results['Tournament']+df_results['Event']+df_results['Code']
-    id_dict = pd.Series(df_results.Competitor.values, index=df_results.Unique_ID).to_dict()
+    df_results['Unique_ID'] = (
+        df_results['Tournament'].astype(str)
+        + df_results['Event'].astype(str)
+        + df_results['Code'].astype(str)
+    )
+    
+    results_indexed = df_results.set_index('Unique_ID')
+    id_dict = results_indexed['Competitor'].to_dict()
 
-    df_sections = map_tournament_order_onto_spreadsheet(df_sections)    
-    for num in [f'{i+1}' for i in range(8)]:
-        df_sections[f'Sp{num}'] = df_sections[f'Sp{num}'].fillna('').astype(str)
-        df_sections[f'ID{num}'] = (
-            df_sections['Tournament'] + 
-            df_sections['Event'] + 
-            df_sections[f'Sp{num}']
-            )
-    for num in [f'{i+1}' for i in range(8)]:  
+    cols = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3']
+    data = results_indexed[cols].to_dict()
+
+    df_sections = map_tournament_order_onto_spreadsheet(df_sections)
+    nums = [str(i) for i in range(1, 9)]
+    for num in nums:
+        sp_clean = df_sections[f'Sp{num}'].fillna('').astype(str)
+        df_sections[f'Sp{num}'] = sp_clean
+        df_sections[f'ID{num}'] = df_sections['Tournament'] + df_sections['Event'] + sp_clean
         df_sections[f'Name{num}'] = df_sections[f'ID{num}'].map(id_dict)
     
-    cols = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3']
-    data = df_results.set_index('Unique_ID')[cols].to_dict()
-    
-    ranks = {
-        'RkA': util.create_container('12345678'),
-        'RkB': util.create_container('12345678'),
-        'RkC': util.create_container('12345678'),
-        }
+    rd = df_sections['Round'].astype(str)
+    tourn = df_sections['Tournament']
+    sect = df_sections['Sect.']
+    j_count = df_sections['JudgeCount']
 
-    for i, row in df_sections.iterrows():
-        rd = str(row['Round'])
-        ########### FINALS ###################3
-        if rd == 'Final':
-            for num in ranks['RkA']: #1, 2, 3, 4, 5, 6, 7, 8
-                try:
-                    ranks['RkA'][num].append(data['F1'][row[f'ID{num}']])
-                except KeyError: #Finals section is smaller than 8
-                    ranks['RkA'][num].append('')
-            if row['Sect.'] == 'Champs':
-                for num in ranks['RkA']:
-                    try:
-                        ranks['RkB'][num].append(data['F2'][row[f'ID{num}']])                           
-                    except KeyError:
-                        ranks['RkB'][num].append('')
-                    try:
-                        ranks['RkC'][num].append(data['F3'][row[f'ID{num}']])
-                    except KeyError:
-                        ranks['RkC'][num].append('')
-            else:
-                for num in ranks['RkA']: #Blank out B and C ranks, the round only has one ballot
-                    ranks['RkB'][num].append('')
-                    ranks['RkC'][num].append('')  
-        elif rd == 'Semifinal':
-            for num in [f'{i+1}' for i in range(8)]:
-                try:
-                    ranks['RkA'][num].append(data['S1'][row[f'ID{num}']])
-                    ranks['RkB'][num].append(data['S2'][row[f'ID{num}']])
-                    ranks['RkC'][num].append(data['S3'][row[f'ID{num}']])
-                except KeyError:
-                    ranks['RkA'][num].append('')
-                    ranks['RkB'][num].append('')
-                    ranks['RkC'][num].append('')
+    is_nq = tourn.isin(['NQ_N', 'NQ_S', 'NQ_N DX', 'NQ_S DX'])
+    is_flighted = tourn.isin(['LSW', 'Millard South'])  
+    # !!! WHY DOES MY FLIGHTED TOURNAMENT CHECK NOT NEED OTHER FLIGHTED TOURNAMENTS? 
+    # MILLARD SOUTH ISN'T FLIGHTED. THAT'S NOT WHAT FLIGHTED MEANS
+        # it isn't "is flighted", it's "is two round but has three ranks", right?
+        # 
 
-        ###################
-        elif row['JudgeCount'] == 1:
-            #Flighted tournaments which had 2 judges in the first round of at least 1 event
-            if row['Tournament'] not in ['LSW', 'Millard South']:
-                for num in ranks['RkA']:
-                    ranks['RkB'][num].append('')
-                    ranks['RkC'][num].append('')
-                    try:
-                        ranks['RkA'][num].append(data[f'P{rd}'][row[f'ID{num}']])
-                    except KeyError:
-                        ranks['RkA'][num].append('') 
-            elif rd == '1': #If round == 1 and judge_count == 1, that is always P1.
-                for num in ranks['RkA']:
-                    ranks['RkB'][num].append('')
-                    ranks['RkC'][num].append('')
-                    try:
-                        ranks['RkA'][num].append(data['P1'][row[f'ID{num}']])
-                    except KeyError:
-                        ranks['RkA'][num].append('') 
-            else: #It's not round 1 at a double-judge-round tournament and judge_count is 1.
-                #if there is one judge in round __ at tournament ___, then I can assume P3.
-                #I'm still manually assisting with what tournament is flighted or not, but...
-                for num in ranks['RkA']:
-                    ranks['RkB'][num].append('')
-                    ranks['RkC'][num].append('')
-                    try:
-                        ranks['RkA'][num].append(data['P3'][row[f'ID{num}']])
-                    except KeyError:
-                        ranks['RkA'][num].append('') 
-        elif row['Tournament'] in ['NQ_N','NQ_S', 'NQ_N DX', 'NQ_S DX']:
-            data_keys = {'1': ('P1', 'P2'), '2': ('P3', 'P4'), '3': ('P5', 'P6')}
-            for num in ranks['RkA']:
-                ranks['RkC'][num].append('')
-                if rd in data_keys:
-                    try:
-                        ranks['RkA'][num].append(data[data_keys[rd][0]][row[f'ID{num}']])
-                        ranks['RkB'][num].append(data[data_keys[rd][1]][row[f'ID{num}']])
-                    except KeyError:
-                        ranks['RkA'][num].append('')
-                        ranks['RkB'][num].append('')
-                
-        elif row['JudgeCount'] == 2: #There are two judges in this round. It is not a final.
-            data_keys = {'1': ('P1', 'P2'), '2': ('P2', 'P3')}
-            for num in ranks['RkA']:
-                ranks['RkC'][num].append('')
-                if rd in data_keys:
-                    try:
-                        ranks['RkA'][num].append(data[data_keys[rd][0]][row[f'ID{num}']])
-                        ranks['RkB'][num].append(data[data_keys[rd][1]][row[f'ID{num}']])
-                    except KeyError:
-                        ranks['RkA'][num].append('')
-                        ranks['RkB'][num].append('')
-        else:
-            print("ERROR?: ", row['Tournament'], rd, row['Sect.'], row['JudgeCount'])
+    # Vectorized assignment of which ballot column (P1, F1, S1, etc.) feeds A, B, and C
+    conditions = [
+        (rd == 'Final') & (sect == 'Champs'),
+        (rd == 'Final'),
+        (rd == 'Semifinal'),
+        (j_count == 1) & (~is_flighted),
+        (j_count == 1) & is_flighted & (rd == '1'),
+        (j_count == 1) & is_flighted,
+        is_nq & (rd == '1'),
+        is_nq & (rd == '2'),
+        is_nq & (rd == '3'),
+        (j_count == 2) & (rd == '1'),
+        (j_count == 2) & (rd == '2'),
+    ]
+    choices_a = ['F1', 'F1', 'S1', 'P' + rd, 'P1', 'P3', 'P1', 'P3', 'P5', 'P1', 'P2']
+    choices_b = ['F2', '',   'S2', '',       '',   '',   'P2', 'P4', 'P6', 'P2', 'P3']
+    choices_c = ['F3', '',   'S3', '',       '',   '',   '',   '',   '',   '',   '']
 
-    rank_a = pd.DataFrame(ranks['RkA'])   
-    rank_a.columns = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8']             
-    rank_b = pd.DataFrame(ranks['RkB'])   
-    rank_b.columns = ['B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8'] 
-    rank_c = pd.DataFrame(ranks['RkC']).fillna('')
-    rank_c.columns = ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8']  
-    df = pd.concat([df_sections, rank_a, rank_b, rank_c],axis=1)    
-    df = map_tournament_order_onto_spreadsheet(df)
+    df_sections['_ColA'] = np.select(conditions, choices_a, default='')
+    df_sections['_ColB'] = np.select(conditions, choices_b, default='')
+    df_sections['_ColC'] = np.select(conditions, choices_c, default='')
+
+    # Map each speaker column in bulk grouped by the assigned ballot column
+    rank_cols = {}
+    for letter in ['A', 'B', 'C']:
+        for num in nums:
+            rank_cols[f'{letter}{num}'] = ''
+
+    for letter in ['A', 'B', 'C']:
+        for ballot_col, group in df_sections.groupby(f'_Col{letter}'):
+            if ballot_col in data:
+                for num in nums:
+                    mapped = group[f'ID{num}'].map(data[ballot_col]).fillna('')
+                    df_sections.loc[group.index, f'{letter}{num}'] = mapped
+
+    # Ensure all A1-C8 columns exist in exact order and clean up helper columns
+    for col_name, default_val in rank_cols.items():
+        if col_name not in df_sections.columns:
+            df_sections[col_name] = default_val
+
+    df_sections = df_sections.drop(columns=['_ColA', '_ColB', '_ColC'])
+    df = map_tournament_order_onto_spreadsheet(df_sections)
     df.to_excel(ROOT + r'\Code\Sections by Room.xlsx', index=False)
     return df
 
