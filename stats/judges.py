@@ -138,12 +138,8 @@ def sum_rank_gaps(result, exp=1):
 
 
 def reorder_judge_ranks(judge_ranks, consensus):
-    judge_temp = {}
-    for i, judge_rank in enumerate(judge_ranks):
-        judge_temp[judge_rank] = consensus.to_list()[i]
-    sorted_judge_ranks = dict(sorted(judge_temp.items())) #Sorts according to correct values
-    judge_ranks = list(sorted_judge_ranks.values())
-    return judge_ranks
+    # reorders `judge_ranks` based on the values in `consensus`
+    return [c for _, c in sorted(zip(judge_ranks, consensus))]
 
 
 def calculate_accuracy_score(judge_ranks, consensus, exp=1):
