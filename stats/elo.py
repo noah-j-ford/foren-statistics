@@ -353,19 +353,12 @@ def create_elo_tiers(df):
              "S":  1742,         # 1601-1742
              "S+": float("inf"), # 1742+
              } 
-    tiers = [
-        'F', 'D-', 'D', 'D+', 'C-', 'C', 'C+', 'B-', 'B', 'B+', 'A-', 'A', 'A+', 'S', 'S+',
-        ]
-    cutoffs = [-float("inf"), 
-        517, 610, 750, 850, 956, 1023, 1132, 1229, 1271, 1347, 1413, 1488, 1600, 1742,
-        float('inf'),
-        ]
-    df['Tier'] = pd.cut(  # pd.cut is made for converting continuous -> ordinal data
-        df['ELO'],                        # continuous variable to cut into discrete bins
-        bins = cutoffs,                   # tier names (letter grades)            
-        labels = tiers,                   # cutoff values (local minima values for tiers)
-        right = True,                     # cutoff values are inclusive as a maximum; 
-        include_lowest = True,            # lowest boundary (0) is included in bottom
+    df['Tier'] = pd.cut(                         # pd.cut converts continuous -> ordinal data
+        df['ELO'],                               # continuous variable to cut into discrete bins
+        bins = [-float("inf"), *tiers.values()], # cutoff values with minimum -inf prepended           
+        labels = list(tiers.keys()),             # tier names (letter grades)
+        right = True,                            # cutoff values are inclusive as a maximum; 
+        include_lowest = True,                   # lowest boundary (0) is included in bottom
         )
     return df
 
