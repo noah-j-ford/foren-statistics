@@ -24,9 +24,8 @@ def calculate_depth_points(df):
         (6-Avg Champs Rank+1) * Champs Breaks +
         2(Champs Breaks) + (Honors Breaks)
     """
-    for col in ['1s', '2s', '3s', '4s', '5s', '6s', 'AvgChampsPlacement', 'ChampsTotal']:
-        df[col] = pd.to_numeric(df[col], errors='coerce')
-    df['HonorsTotal'] = df['BreakTotal'] - df['ChampsTotal']
+    cols = ['1s', '2s', '3s', '4s', '5s', '6s', 'AvgChampsPlacement', 'ChampsTotal', 'BreakTotal']
+    df[cols] = df[cols].apply(pd.to_numeric, errors='coerce')
     df['Depth Points'] = (
         df['1s']*6 + 
         df['2s']*5 + 
@@ -36,10 +35,8 @@ def calculate_depth_points(df):
         df['6s']*1 +
         round((6-df['AvgChampsPlacement']+1)*df['ChampsTotal']).fillna(0) +  # Champs Points
         df['ChampsTotal']*2 +  # Champs Breaks
-        df['HonorsTotal']  # Honors Breaks
+        (df['BreakTotal'] - df['ChampsTotal'])  # Honors Breaks
     )
-    df['Depth Points'] = pd.to_numeric(df['Depth Points'], errors='coerce')
-    df.drop(['HonorsTotal'], axis=1, inplace=True)
     return df
 
 
@@ -61,7 +58,7 @@ def clean_for_display(df):
         'Competitor': 'Competitor',
         'Depth Points': 'Depth Points',
         'Ballots': 'Rounds', 
-        'Total Rank': 'Total Rank',               # ChampsTotal * (AvgChampsRk*3)
+        'Total Rank': 'Total Rank',  # ChampsTotal * (AvgChampsRk*3)
         'AvgRk': 'Average Rank',                
         'ChampsTotal': 'Finals',
         'Total Champs Rank': 'Total Rank (F)',
