@@ -237,17 +237,14 @@ def calculate_elo_scores(df, elo_data, Elos):
 
 
 def create_elo_spreadsheet(elo_data):
-    data = util.create_container(['Event', 'Competitor', 'ELO', 'Ballots'])
+    rows = []
     for event_name, competitor_dict in elo_data.items():
         for competitor_name, competitor in competitor_dict.items():
-            data['Event'].append(event_name)
-            data['Competitor'].append(competitor_name)
-            data['ELO'].append(competitor.rating)
-            data['Ballots'].append(competitor.count_games())
-    df_elo = pd.DataFrame(data)
-    df_elo.sort_values(by=['Event', 'ELO', 'Ballots'],
-                       ascending=[True, False, False], inplace=True)
-    return df_elo
+            rows.append((event_name, competitor_name, competitor.rating, competitor.count_games()))
+    df_elo = pd.DataFrame(rows, columns=['Event', 'Competitor', 'ELO', 'Ballots'])
+    return df_elo.sort_values(
+        by=['Event', 'ELO', 'Ballots'], ascending=[True, False, False], ignore_index=True
+    )
 
 
 def expand_elo_stats(df_elo, df_competitors):
