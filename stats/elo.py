@@ -272,52 +272,31 @@ def expand_elo_stats(df_elo, df_competitors):
     return df_elo
 
 
-def convert_table_to_integers(df):
-    df.columns = df.iloc[0]
-    df.set_index(df[0], inplace=True)
-    df.drop([0], axis=1, inplace=True)
-    df.drop([0], axis=0, inplace=True)
-    df = df.astype('float64')
-    return df
-
-
 def calculate_winpct(prelims=False):
-    df = pd.DataFrame()
-    if prelims:
-        directory = ROOT + r'\Code\H2H\All Classes (Prelims)'
-    else:
-        directory = ROOT + r'\Code\H2H\All Classes'
+    p = "" if not prelims else " (Prelims)"
+    directory = ROOT + rf'\Code\H2H\All Classes{p}'
+    frames = []
     for subdir, dirs, files in os.walk(directory):
         for file in files:
-            # 2/23/26: I'm contemplating reworking this to just calculate exclusively from 
-            # the "Wins" sheet? Somebody's row total = wins, column total = losses, so
-            # row + column = total and row / total = win%? I feel like that looks simpler.
-            event_name = file.replace('.xlsx','')
-            path = os.path.join(subdir,file)
-             
-            df_percent = convert_table_to_integers(pd.read_excel(
-                path, sheet_name='WinPct', header=None))
-            df_meetings = convert_table_to_integers(pd.read_excel(
-                path, sheet_name='Meetings', header=None))
-            df_winpct = pd.DataFrame()
-            df_winpct['Competitor'] = df_percent.index
-            df_winpct['Event'] = event_name
-            weights = []     
-            
-            for i in df_meetings.index:
-                win_percents, meetings = [df_percent.loc[i,:], df_meetings.loc[i,:]]
-                if meetings.sum() != 0:
-                    weight = ((win_percents*meetings).sum()/meetings.sum()).round(2)
-                else:
-                    weight = 0
-                weights.append(weight)
+            event_name = file.removesuffix('.xlsx')
+            path = os.path.join(subdir, file)
 
-            df_winpct['Win%'] = weights                
-            df_winpct = df_winpct[['Event', 'Competitor', 'Win%']]
-            df = pd.concat([df, df_winpct],axis=0)
-    df.sort_values(by=['Event', 'Competitor'], ascending=[True, True], inplace=True)
-    df.reset_index(drop=True,inplace=True)
-    return df
+            df_percent = pd.read_excel(path, sheet_name='WinPct', index_col=0).astype(float)
+            df_meetings = pd.read_excel(path, sheet_name='Meetings', index_col=0).astype(float)
+            
+            total_meetings = df_meetings.sum(axis=1)
+            weighted_wins = (df_percent * df_meetings).sum(axis=1)
+            win_pct = (weighted_wins / total_meetings).fillna(0).round(2)
+
+            df_winpct = pd.DataFrame({
+                'Event': event_name,
+                'Competitor': df_percent.index,
+                'Win%': win_pct.to_numpy(),
+            })
+            frames.append(df_winpct)
+    df = pd.concat(frames, ignore_index=True)
+    return df.sort_values(by=['Event', 'Competitor'], ignore_index=True)
+
 
 def add_winpct(df_elo):
     df_winpct = calculate_winpct()[['Event', 'Competitor', 'Win%']]
