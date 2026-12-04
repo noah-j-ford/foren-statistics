@@ -200,9 +200,7 @@ def create_judge_sheet(df):
         data['Ballots'].append(count_ballots(df_judge))
         data['Score'].append(df_judge['Score'].mean())
         data['Squared'].append(df_judge['Squared'].mean())
-    df_judges = pd.DataFrame(data)
-    df_judges = df_judges.sort_values(by=['Rounds'], ascending=False)
-    return df_judges
+    return pd.DataFrame(data).sort_values(by=['Rounds'], ascending=False)
 
 
 def process_judge_data(judges):
