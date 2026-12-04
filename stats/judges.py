@@ -214,12 +214,10 @@ def process_judge_data(judges):
         data['Avg Char'].append(round((characters/ballots), 0))
         data['Ballots'].append(ballots)
         data['Char'].append(characters)
-    df = pd.DataFrame(data)
-    return df
+    return pd.DataFrame(data)
 
 
 def process_comment_length():
-    df = pd.DataFrame()
     judges = {}
     for sheet in util.get_tournament_list(judges=True):
         tempdf = pd.read_excel(ROOT + r'\Manual\Judge Comment Length (Raw Format).xlsx',
@@ -236,8 +234,7 @@ def process_comment_length():
             judges[judge]['Length'].append(length)
             judges[judge]['Ballots'].append(ballots)
             judges[judge]['Characters'].append(characters)
-    df = process_judge_data(judges)
-    return df
+    return process_judge_data(judges)
         
 
 def combine_ballots_and_error(df_ballots, df_judges):
