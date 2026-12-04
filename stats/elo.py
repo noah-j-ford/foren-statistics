@@ -319,20 +319,14 @@ def calculate_winpct(prelims=False):
     df.reset_index(drop=True,inplace=True)
     return df
 
-
 def add_winpct(df_elo):
-    # Calculate win percentage values (in dataframes)
-    df_winpct = calculate_winpct()   
-    df_prelim_winpct = calculate_winpct(prelims=True)
-    
-    # Sort df_elo to be alpha by competitor within each event (so it matches winpct dfs),
-    df_elo.sort_values(by=['Event', 'Competitor'], ascending=[True, True], inplace=True)
-    # Add Win% and Prelim Win% columns into df_elo
-    for variable, df in {'Win%':df_winpct, 'Pre%':df_prelim_winpct}.items():
-        df_elo[variable] = df['Win%']
-    # Revert df_elo's sorting to be by ELO again rather than alpha
-    df_elo.sort_values(by=['Event', 'ELO', 'Ballots'], 
-                       ascending=[True, False, False], inplace=True)
+    df_winpct = calculate_winpct()[['Event', 'Competitor', 'Win%']]
+    df_prelim_winpct = (
+        calculate_winpct(prelims=True)[['Event', 'Competitor', 'Win%']]
+        .rename(columns={'Win%': 'Pre%'})
+    )
+    df_elo = df_elo.merge(df_winpct, on=['Event', 'Competitor'], how='left')
+    df_elo = df_elo.merge(df_prelim_winpct, on=['Event', 'Competitor'], how='left')
     return df_elo
     
 
