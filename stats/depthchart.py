@@ -87,13 +87,16 @@ def save_depthchart(df, only_mn=True):
 
 def make_depth_chart(df, df_elo, only_mn=True):
     if only_mn:
-        df = df[df['Tm'] == 'MN'].reset_index(drop=True)
-    df = df[['Event', 'Competitor', 'Champs%', 'Break%', 'AvgRk', 'AvgChampsPlacement',
+        df = df[df['Tm'] == 'MN']
+    df = df[['Event', 'Competitor', 'Champs%', 'AvgRk', 'AvgChampsPlacement',
              'TournamentTotal', 'BreakTotal', 'ChampsTotal', 'Ballots',
              '1s', '2s', '3s', '4s', '5s', '6s']]
     df['Total Rank'] = round(df['AvgRk'] * df['Ballots'])
     df['Total Champs Rank'] = round(df['ChampsTotal'] * df['AvgChampsPlacement'])
-    df = calculate_depth_points(df)
-    df = clean_for_display(df)    
-    df = attach_elo_scores(df, df_elo, only_mn)
+    df = (
+        df
+        .pipe(calculate_depth_points)
+        .pipe(clean_for_display)
+        .pipe(attach_elo_scores, df_elo, only_mn)
+    )
     save_depthchart(df, only_mn)
