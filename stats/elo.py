@@ -25,9 +25,7 @@ from reports.timing import progress
 
 def map_tournament_order_onto_spreadsheet(df):
     df['Tournament_ID'] = df['Tournament'].map(TOURNAMENTS[YEAR])
-    df.sort_values(by=['Tournament_ID', 'Event', 'Round', 'Sect.'], inplace=True)
-    df.reset_index(drop=True, inplace=True)
-    return df
+    return df.sort_values(by=['Tournament_ID', 'Event', 'Round', 'Sect.'], ignore_index=True)
 
 
 def create_elo_sections_sheet(df_results, df_sections):
