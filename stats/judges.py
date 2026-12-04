@@ -29,6 +29,9 @@ ROUND_RANK_PREFIXES = {
     ('Semifinal', 3): ['S1', 'S2', 'S3'],
 }
 
+STATS = ['Competitor', 'Cume_P', 'Cume_F', 'PrelimResult', 'FinalResult',
+         'P1', 'P2', 'P3', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3']
+
 
 def create_judge_sections(df):
     # propagates non-null values downwards
@@ -38,35 +41,28 @@ def create_judge_sections(df):
 
 
 def create_reference_dict(df):    
-    metrics = ['Competitor', 'Cume_P', 'Cume_F', 'PrelimResult',
-               'FinalResult', 'P1', 'P2', 'P3', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3']
     data = {}
     for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
         data[tournament_name] = {}
         data[tournament_name][event_name] = {
-            metric: dict(zip(df_event['Code'], df_event[metric]))
-            for metric in metrics
+            stat: dict(zip(df_event['Code'], df_event[stat]))
+            for stat in STATS
         }
     return data
 
 
 def map_reference_dict(df, data):
+    if df.empty:
+        return pd.DataFrame()
     frames = []
-    stats = ['Competitor', 'Cume_P', 'Cume_F', 'PrelimResult', 'FinalResult',
-             'P1', 'P2', 'P3', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3']
+    sp_nums = [num for num in range(1, 9) if f'Sp{num}' in df.columns]  # Sp1 - Sp{max}
     for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
         df_event = df_event.copy()
-        for stat in stats:
-            for num in [f'{j+1}' for j in range(8)]:
-                try:
-                    df_event[f"{stat}_{num}"] = df_event[f"Sp{num}"].map(
-                        data[tournament_name][event_name][stat]
-                    )
-                except KeyError:  # Sp8
-                    pass
+        event_data = data[tournament_name][event_name]
+        for stat in STATS:
+            for num in sp_nums:
+                df_event[f"{stat}_{num}"] = df_event[f"Sp{num}"].map(event_data[stat])
         frames.append(df_event)
-    if not frames:
-        return pd.DataFrame()
     return pd.concat(frames, axis=0)
 
 
@@ -151,10 +147,10 @@ def calculate_accuracy_score(judge_ranks, consensus, exp=1):
 
 def evaluate_judges(df):
     judge_scores = util.create_container(['Score', 'Squared'])
+    # regex once; slice on each iteration
     rk_df = df.filter(regex='Rk_').iloc[:, :8]                 # ['Rk_1',(...), 'Rk_7']
     prelim_df = df.filter(regex='PrelimResult_').iloc[:, :8]
-    cume_df = df.filter(regex='Cume_F_').iloc[:, :8]
-    # regex once; slice on each iteration
+    cume_df = df.filter(regex='Cume_F_').iloc[:, :8]  # !!! util filter_section?
     for i, row in df.iterrows():
         judge_ranks = rk_df.iloc[i]
         if row['Round'] != 'Final':
