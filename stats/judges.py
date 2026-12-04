@@ -179,7 +179,7 @@ def evaluate_judges(df):
 def create_sections_by_judge(results_by_entry, sections_by_judge):
     df = create_judge_sections(sections_by_judge)
     data = create_reference_dict(results_by_entry)
-    df = map_reference_dict(df, data) #5.972
+    df = map_reference_dict(df, data)
     df = clean_judge_expanded(df)
     df = evaluate_judges(df)
     return df
@@ -243,16 +243,13 @@ def process_comment_length():
         
 
 def combine_ballots_and_error(df_ballots, df_judges):
-    df_ballots = df_ballots.sort_values(['Judge']).reset_index(drop=True) 
-    df_ballots.rename({'Judge':'Judge_2'}, axis=1, inplace=True)
-    df_judges = df_judges.sort_values(['Judge']).reset_index(drop=True)
-    df_judges = df_judges.rename({'Ballots':'Ballots_Varsity'}, axis=1)
-    varsity_judges = df_judges['Judge'].to_list()
-    #Drop judges who have not judged any varsity rounds (but have judged novice rounds)
-    df_ballots = df_ballots[df_ballots['Judge_2'].isin(varsity_judges)].reset_index(drop=True)
-    df = pd.concat([df_judges, df_ballots], axis=1)
-    df.drop(['Judge_2'], axis=1, inplace=True)
-    return df
+    # left merge starting from df_judges naturally drops any novice-only judges in df_ballots
+    return (
+        df_judges
+        .rename(columns={'Ballots': 'Ballots_Varsity'})
+        .merge(df_ballots, on='Judge', how='left')  # how='left' starts at df_judges
+        .sort_values('Judge', ignore_index=True)  # ignore_index resets index
+    )
 
 
 def get_judge_accuracy_tier(x):
@@ -266,17 +263,16 @@ def get_judge_accuracy_tier(x):
 
 
 def get_judge_percentile_scores(df):
-    df['Length'] = round(df['Avg Char'].rank(pct=True)*100, 0)
-    df['Percentile_A'] = df['Score'].rank(pct=True, ascending=False)
-    df['Percentile_B'] = df['Squared'].rank(pct=True, ascending=False)
-    df['Quality'] = round(df[['Percentile_A', 'Percentile_B']].mean(axis=1)*100, 0)
+    df['Length'] = (df['Avg Char'].rank(pct=True) * 100).round(0)
+    df['Quality'] = (
+        df[['Score', 'Squared']].rank(pct=True, ascending=False).mean(axis=1) * 100
+        ).round(0)
     df['Tier'] = df['Quality'].apply(get_judge_accuracy_tier)
-    df.drop(['Score', 'Squared', 'Percentile_A', 'Percentile_B'], axis=1, inplace=True)
-    return df
+    return df.drop(columns=['Score', 'Squared'])
 
 
 def save_judge_formatting(df):
-    df.drop(['Char', 'Ballots_Varsity'], axis=1, inplace=True)
+    df.drop(['Char', 'Ballots_Varsity'], axis=1, inplace=True)  # might revive later
     df = df.reindex(columns=['Judge', 'Team', 'Rounds', 'Ballots', 'Avg Char', 'Score', 'Squared'])
     df = df.sort_values(['Rounds', 'Ballots'], ascending=[False, False]).reset_index(drop=True)
     df.rename({'Team':'Tm', 'Rounds':'Rds'}, axis=1, inplace=True)
