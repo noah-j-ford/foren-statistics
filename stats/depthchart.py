@@ -56,32 +56,20 @@ def attach_elo_scores(df, df_elo, only_mn):
 
 
 def clean_for_display(df):
-    """
-    Rounds = "Ballots" (my number is prelim ballots. it is correct.)
-    Total Rank = AvgRk * Ballots
-    Average Rank = AvgRk
-    Finals = "ChampsTotal"
-    Total Rank = ChampsTotal * (AvgChampsRk*3)
-    Average Rank = "AvgChampsRk"
-    Total Entries = "TournamentTotal"
-    Break% = "Champs%"
-    """
-    df.drop(['BreakTotal', '1s', '2s', '3s', '4s', '5s', '6s', 'Break%'],
-            axis=1, inplace=True)
-    df = df.reindex(
-        ['Event', 'Competitor', 'Depth Points', 'Ballots', 'Total Rank', 'AvgRk', 'ChampsTotal',
-         'Total Champs Rank', 'AvgChampsPlacement', 'TournamentTotal', 'Champs%'],
-        axis=1)
-    df.rename(
-        {'Ballots': 'Rounds',
-        'AvgRk': 'Average Rank',
-        'AvgChampsPlacement': 'Average Rank (F)',
+    column_map = {
+        'Event': 'Event',
+        'Competitor': 'Competitor',
+        'Depth Points': 'Depth Points',
+        'Ballots': 'Rounds', 
+        'Total Rank': 'Total Rank',               # ChampsTotal * (AvgChampsRk*3)
+        'AvgRk': 'Average Rank',                
         'ChampsTotal': 'Finals',
         'Total Champs Rank': 'Total Rank (F)',
-        'TournamentTotal': 'Total Entries',
-        'Champs%': 'Break %'},
-        axis=1, inplace=True)
-    return df
+        'AvgChampsPlacement': 'Average Rank (F)',
+        'TournamentTotal': 'Total Entries', 
+        'Champs%': 'Break %',
+    }
+    return df[column_map.keys()].rename(columns=column_map)
 
 
 def save_depthchart(df, only_mn=True):
