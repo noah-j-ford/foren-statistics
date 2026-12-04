@@ -256,20 +256,13 @@ def combine_ballots_and_error(df_ballots, df_judges):
 
 
 def get_judge_accuracy_tier(x):
-    if x < 10:
-        return 'Terrible'
-    if 25 > x >= 10:
-        return 'Bad'
-    if 40 > x >= 25:
-        return 'Mediocre'
-    if 60 > x >= 40:
-        return 'Average'
-    if 75 > x >= 60:
-        return 'Good'
-    if 90 > x >= 75:
-        return 'Great'
-    if x >= 90:
-        return 'Excellent'
+    tiers = [(10, 'Terrible'),  # number is (non-inclusive) maximum cutoff (0-9 = Terrible)
+             (25, 'Bad'),
+             (40, 'Mediocre'),
+             (60, 'Average'),
+             (75, 'Good'),
+             (90, 'Great')]
+    return next((label for cutoff, label in tiers if x < cutoff), default='Excellent')
 
 
 def get_judge_percentile_scores(df):
