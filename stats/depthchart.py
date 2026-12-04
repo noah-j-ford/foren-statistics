@@ -72,17 +72,17 @@ def clean_for_display(df):
 def save_depthchart(df, only_mn=True):
     if only_mn:
         df = drop_dropped_students(df)
+    df['Competitor'] = df['Competitor'].apply(std.standardize_name)
     statewide = "" if only_mn else " (Statewide)"
-    writer = pd.ExcelWriter(ROOT + rf'\Depth Chart{statewide}.xlsx', engine='xlsxwriter')
-    for event_name, df_event in progress(df.groupby('Event')):
-        df['Competitor'] = df['Competitor'].apply(std.standardize_name)
-        df_event.rename({'Competitor': event_name}, axis=1, inplace=True)
-        df_event.drop(['Event'], axis=1, inplace=True)
-        df_event.sort_values(['Depth Points', 'Average Rank'],
-                             ascending=[False, True],
-                             inplace=True)
-        write_sheet(writer, df_event, event_name, layout="depth_chart", index=False)
-    writer.close()
+    with pd.ExcelWriter(ROOT + rf'\Depth Chart{statewide}.xlsx', engine='xlsxwriter') as writer:
+        for event_name, df_event in progress(df.groupby('Event')):
+            df_event = (
+                df_event
+                .drop(columns=['Event'])
+                .rename(columns={'Competitor': event_name})
+                .sort_values(['Depth Points', 'Average Rank'], ascending=[False, True])
+            )
+            write_sheet(writer, df_event, event_name, layout="depth_chart", index=False)
 
 
 def make_depth_chart(df, df_elo, only_mn=True):
