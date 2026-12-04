@@ -78,41 +78,41 @@ def filter_to_exact_section(df, row):
     return temp
 
 
+def check_if_round_one_had_two_judges(df, row):
+    rd1_mask = (
+        (df['Tournament'] == row['Tournament'])
+        & (df['Event'] == row['Event'])
+        & (df['Round'] == '1')
+    )
+    return df.loc[rd1_mask].groupby('Sect.').size().eq(2).any()
+
+
 def determine_ranks_list(df, row, i):
-    previous_round_of_event_at_tournament_had_two_judges = False   
     temp = filter_to_exact_section(df, row)
-    if len(temp) != 1:  # If there's >1 judge in the section
-        # Set flag to True to manually override for P3 below
-        if row['Round'] == '1' and len(temp) == 2:
-            previous_round_of_event_at_tournament_had_two_judges = True
-        if (row['Round'], len(temp)) in ROUND_RANK_PREFIXES:
-            if row['Sect.'] == 'Semifinal':
-                prefixes = ['S1', 'S2', 'S3']
-            elif row['Round'] == '2' and row['Tournament'] in NAT_QUALS_SHEETS:
-                prefixes = ['P3', 'P4']
-            else:
-                prefixes = ROUND_RANK_PREFIXES[(row['Round'], len(temp))]
-            for j, prefix in enumerate(prefixes):
-                if temp['index'][j] == i:
-                    ranks = df.filter(regex=f'{prefix}_').iloc[i, :8]
-                    break      
-    else:  
-        # if Rd '2' is actually P3 bc its preceded by a 2-judge flight
-        if previous_round_of_event_at_tournament_had_two_judges:
-            ranks = df.filter(regex='P3_').iloc[i, :8]
-            # Check if finished going through round 2 of that flight by looking to see if
-            # the next row is either for a final or a new event (no final was run) 
-            if df['Event'][i+1] != row['Event'] or df['Sect.'][i+1] == 'Final': 
-                previous_round_of_event_at_tournament_had_two_judges = False
-        elif row['Round'] in ['1', '2', '3']:  
-            ranks = df.filter(regex=f'P{row["Round"]}_').iloc[i, :8]
-        elif row['Round'] == 'Final' and row['Sect.'] in ['Honors', 'Merit', 'Consolation']:
-            ranks = df.filter(regex=f'F{row["Round"]}_').iloc[i, :8] 
-            # Select Judge 1 of final's ranks (bc there is only one judge)
-    try:
-        return ranks
-    except UnboundLocalError:
-        pass
+    judge_count = len(temp)
+    rd, sect = row['Round'], row['Sect.']    
+    if judge_count > 1:
+        if (rd, judge_count) not in ROUND_RANK_PREFIXES:
+            return None
+        if sect == 'Semifinal':
+            prefixes = ['S1', 'S2', 'S3']
+        elif rd == '2' and row['Tournament'] in NAT_QUALS_SHEETS:
+            prefixes = ['P3', 'P4']
+        else:
+            prefixes = ROUND_RANK_PREFIXES[(rd, judge_count)]
+        judge_pos = temp.index[temp['index'] == i][0]  # match position directly instead of looping
+        prefix = prefixes[judge_pos]
+    else:
+        had_two_rd1_judges = check_if_round_one_had_two_judges(df, row)
+        if rd == '2' and had_two_rd1_judges:
+            prefix = 'P3'
+        elif rd in ['1', '2', '3']:
+            prefix = f'P{rd}'
+        elif rd == 'Final' and sect in ['Honors', 'Merit', 'Consolation']:
+            prefix = 'F1'
+        else:
+            return None
+    return df.filter(regex=f'^{prefix}_').iloc[i, :8]
 
 
 def clean_judge_expanded(df):
