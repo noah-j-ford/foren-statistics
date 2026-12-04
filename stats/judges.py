@@ -31,14 +31,9 @@ ROUND_RANK_PREFIXES = {
 
 
 def create_judge_sections(df):
-    for i, row in df.iterrows():
-        if pd.notna(row['Sp1']):
-            # If there's a speaker in the round [not blank row], store the row temporarily
-            filled_row = df.filter(regex='Sp').iloc[i, :8]
-        else: 
-            # otherwise, replace the current row with the filled row above it
-            speakers = df.filter(regex='Sp').columns
-            df.loc[i, speakers] = filled_row[speakers]
+    # propagates non-null values downwards
+    cols = df.filter(regex='Sp').columns[:8]
+    df[cols] = df[cols].ffill()
     return df
 
 
