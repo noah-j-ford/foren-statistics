@@ -40,7 +40,7 @@ def update_4n6():
     #### H2Hs
     with stages.stage('Simulating head-to-heads...'):  # 39.33%
         h2h.make_h2hs(results_by_entry) 
-
+    
     #### ELO
     with stages.stage('Creating elo sections by room...'):  # 1.53%
         sections_by_room = elo.create_elo_sections_sheet(results_by_entry, sections_by_room)
@@ -51,6 +51,7 @@ def update_4n6():
     with stages.stage('Creating the depth chart...'):  # 0.67%
         dpt.make_depth_chart(stats_by_competitor, df_elo) 
     stages.save()
+
 
 if __name__ == "__main__":
     update_4n6()

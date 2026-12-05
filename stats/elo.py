@@ -84,23 +84,18 @@ def create_elo_sections_sheet(df_results, df_sections):
     df_sections['_ColB'] = np.select(conditions, choices_b, default='')
     df_sections['_ColC'] = np.select(conditions, choices_c, default='')
 
-    # Map each speaker column in bulk grouped by the assigned ballot column
-    rank_cols = {}
-    for letter in ['A', 'B', 'C']:
-        for num in nums:
-            rank_cols[f'{letter}{num}'] = ''
+    # Pre-initialize A1-C8 as nullable integer ('Int64') BEFORE the loop          # <-- CHANGED
+    for letter in ['A', 'B', 'C']:                                               # <-- CHANGED
+        for num in nums:                                                         # <-- CHANGED
+            df_sections[f'{letter}{num}'] = pd.Series(pd.NA, index=df_sections.index, dtype='Int64')
 
+    # Map each speaker column in bulk grouped by the assigned ballot column
     for letter in ['A', 'B', 'C']:
         for ballot_col, group in df_sections.groupby(f'_Col{letter}'):
             if ballot_col in data:
                 for num in nums:
-                    mapped = group[f'ID{num}'].map(data[ballot_col]).fillna('')
+                    mapped = group[f'ID{num}'].map(data[ballot_col]).astype('Int64')  # <-- CHANGED
                     df_sections.loc[group.index, f'{letter}{num}'] = mapped
-
-    # Ensure all A1-C8 columns exist in exact order and clean up helper columns
-    for col_name, default_val in rank_cols.items():
-        if col_name not in df_sections.columns:
-            df_sections[col_name] = default_val
 
     df_sections = df_sections.drop(columns=['_ColA', '_ColB', '_ColC'])
     df = map_tournament_order_onto_spreadsheet(df_sections)

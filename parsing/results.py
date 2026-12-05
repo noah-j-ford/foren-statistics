@@ -296,8 +296,8 @@ def define_prelim_rank_columns(df):
 
 
 def drop_irrelevant_columns(df):
-    for column in ['Spkr.', 'Opp. Avg..1', 'Prelim', '1s', 'Finals.1', 'Playoff', 
-                   'Spkr..1', 'Prelim.1', 'Drop B/W']:
+    for column in ['Spkr.', 'Spkr..1', 'Prelim', 'Prelim.1', 'Prelim.2', 'PrelimsC', 'Finals.1',
+                   '1s', '2s', '3s', '1s.1', '2s.1', '3s.1', 'Playoff', 'Opp. Avg..1', 'Drop B/W']:
         try:
             df.drop([column],axis=1,inplace=True)
         except KeyError:

@@ -40,11 +40,10 @@ def create_judge_sections(df):
     return df
 
 
-def create_reference_dict(df):    
+def create_reference_dict(df):
     data = {}
     for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
-        data[tournament_name] = {}
-        data[tournament_name][event_name] = {
+        data.setdefault(tournament_name, {})[event_name] = {
             stat: dict(zip(df_event['Code'], df_event[stat]))
             for stat in STATS
         }
@@ -246,7 +245,7 @@ def get_judge_accuracy_tier(x):
              (60, 'Average'),
              (75, 'Good'),
              (90, 'Great')]
-    return next((label for cutoff, label in tiers if x < cutoff), default='Excellent')
+    return next((label for cutoff, label in tiers if x < cutoff), 'Excellent')
 
 
 def get_judge_percentile_scores(df):

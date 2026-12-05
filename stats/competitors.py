@@ -155,13 +155,14 @@ def get_expanded_stats(df):
         'F4', 'F5', 'S1', 'S2', 'S3', 'Cume_S', 'Recips_S', 'Semi_Rd_Rk', 'Cume_ST', 'Recips_ST',
         'Semi_Result', 'Semi_Sec', 'Cume_TOTAL', 'Recips_TOTAL',
         ]
+    pd.Series(df.columns).value_counts()
     df = df.reindex(columns=stat_order)
     return df
 
 
 def get_competitor_stats_and_scores(df):
     #Drop single tournament stats
-    df.drop(['Tournament','EntrySize','Break','Percentile','P1','P2','P3','P4',
+    df.drop(['Tournament','EntrySize','Break','P1','P2','P3','P4',
              'P5','P6','Cume_P','Recips_P','PrelimResult','F1','F2','F3',
              'F4','F5','Cume_F','Recips_F', 'Final_Rd_Rk', 'Champs_Rd_Rk',
              'FinalResult','OppBeat','OppAvgRk',

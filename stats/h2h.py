@@ -119,6 +119,7 @@ def save_h2h_excel(writer, data):
 
 
 def h2h_event_sheets(data, prelim_data):
+    # !!! fix error OSError: Cannot save file into a non-existent directory: when save on new year
     for event_name in data:
         if event_name == 'OID' and NO_OID_FLAG:
             pass
