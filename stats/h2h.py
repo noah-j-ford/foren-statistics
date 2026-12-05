@@ -125,11 +125,11 @@ def h2h_event_sheets(data, prelim_data):
         else:
             for section_choice in ['Prelims', 'All']:
                 if section_choice == 'All':
-                    writer = pd.ExcelWriter(ROOT + rf'\Code\H2H\All Classes\{event_name}.xlsx',
+                    writer = pd.ExcelWriter(ROOT + rf'\H2H\All Classes\{event_name}.xlsx',
                                             engine='xlsxwriter')
                 elif SAVE_H2H_PRELIM_SHEETS:
                     writer = pd.ExcelWriter(
-                        ROOT + rf'\Code\H2H\All Classes (Prelims)\{event_name}.xlsx',
+                        ROOT + rf'\H2H\All Classes (Prelims)\{event_name}.xlsx',
                                             engine='xlsxwriter')
                 else:
                     continue

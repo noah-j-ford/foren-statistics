@@ -104,7 +104,7 @@ def create_elo_sections_sheet(df_results, df_sections):
 
     df_sections = df_sections.drop(columns=['_ColA', '_ColB', '_ColC'])
     df = map_tournament_order_onto_spreadsheet(df_sections)
-    df.to_excel(ROOT + r'\Code\Sections by Room.xlsx', index=False)
+    df.to_excel(ROOT + r'\Sections by Room.xlsx', index=False)
     return df
 
 
@@ -143,7 +143,7 @@ def calculate_elo_scores(df, elo_data, Elos):
     # blank strings ('') instead of np.nan so the columns are strings, but before when you saved
     # and then reloaded that pandas just reads in the blank cells assuming as nan and its fine
     # TL;DR - fix the ''s
-    df = pd.read_excel(ROOT + r'\Code\Sections by Room.xlsx')
+    df = pd.read_excel(ROOT + r'\Sections by Room.xlsx')
     largest_section_size = len(df.filter(regex='Sp').columns)
     for i, row in progress(df.iterrows(), total=len(df)):
         event_name, tournament_id = row['Event'], row['Tournament_ID']
@@ -220,7 +220,7 @@ def expand_elo_stats(df_elo, df_competitors):
 
 def calculate_winpct(prelims=False):
     p = "" if not prelims else " (Prelims)"
-    directory = ROOT + rf'\Code\H2H\All Classes{p}'
+    directory = ROOT + rf'\H2H\All Classes{p}'
     frames = []
     for subdir, dirs, files in os.walk(directory):
         for file in files:
@@ -294,7 +294,7 @@ def save_elo_formatting(df, most_recent_tournament=False):
     if not most_recent_tournament:
         writer = pd.ExcelWriter(ROOT + r'\ELO.xlsx', engine='xlsxwriter')
     else:
-        writer = pd.ExcelWriter(ROOT + rf'\Code\ELO\ELO ({most_recent_tournament}).xlsx',
+        writer = pd.ExcelWriter(ROOT + rf'\ELO\ELO ({most_recent_tournament}).xlsx',
                                 engine='xlsxwriter')
     write_sheet(writer, df, "ELO", layout="elo", index=False)
     return writer
@@ -311,7 +311,7 @@ def attach_h2h_data(writer):
     # master[event_name]'s to a simple `df` for the sake of debugging. 
     # You can access everything in `master` at once; `df` would store one frame at a time.
     master = {}  
-    for subdir, dirs, files in os.walk(ROOT + r'\Code\H2H\All Classes'):
+    for subdir, dirs, files in os.walk(ROOT + r'\H2H\All Classes'):
         for file in files:
             event_name = file.replace('.xlsx','')
             path = os.path.join(subdir, file)

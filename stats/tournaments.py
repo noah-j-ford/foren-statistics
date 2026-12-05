@@ -28,4 +28,4 @@ def get_tournament_stats(df):
 
 def create_stats_by_tournament(df):
     df_tournaments = get_tournament_stats(df)
-    df_tournaments.to_excel(ROOT + r'\Code\Stats by Tournament.xlsx')
+    df_tournaments.to_excel(ROOT + r'\Stats by Tournament.xlsx')

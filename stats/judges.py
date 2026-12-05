@@ -164,7 +164,7 @@ def evaluate_judges(df):
         judge_scores['Squared'].append(squared_score)
     df['Score'] = judge_scores['Score']
     df['Squared'] = judge_scores['Squared']
-    df.to_excel(ROOT + r'\Code\Sections by Judge.xlsx', index=False)
+    df.to_excel(ROOT + r'\Sections by Judge.xlsx', index=False)
     return df
 
 
