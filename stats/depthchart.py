@@ -1,6 +1,6 @@
 """
 Uses:
-    Competitor Stats.xlsx
+    Stats by Competitor.xlsx
     
 Creates:
     Depth Chart.xlsx
