@@ -1,0 +1,10 @@
+# Main Pipeline
+multielo==0.4.1  # by djcunningham0
+numpy==2.1.3
+pandas==3.0.3
+tqdm==4.67.3
+
+# Experiments
+scikit-learn==1.8.0
+scipy==1.17.1
+matplotlib==3.10.9
