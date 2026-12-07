@@ -84,3 +84,14 @@ Student names are not stored in this repository*. Name-correction and standardiz
 
 *Well, there is a single instance within manual corrections because student names were used as speaker codes.
 
+## Notes to self
+
+Git commit system:
+
+- `feat:` - used when new features are added
+- `fix:` - used when bugs are fixed
+- `refactor:` - used when code is restructured, cleaned, or reformatted without changing behavior  
+- `docs:` - used when documentation (README, TODO, comments, timings) is updated
+- `{name}!:` - involves deletion/removal of features, not backwards-compatible
+- Alternatives: `chore:`, `clean:`, 
+
