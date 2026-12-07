@@ -1,5 +1,5 @@
-YEAR = '25-26'
-MOST_RECENT_TOURNAMENT = 'A4'
+YEAR = '26-27'
+MOST_RECENT_TOURNAMENT = 'Norris'
 
 ROOT = fr"C:\Users\noahj\Desktop\Forensics\{YEAR}"
 NAME_CORRECTIONS_PATH = r"C:\Users\noahj\Desktop\Forensics\Code\Standardization.xlsx"
