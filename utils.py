@@ -1,20 +1,16 @@
 import pandas as pd
+from bisect import bisect_right
 from standardization import Standardizer
 from config import YEAR, TOURNAMENTS, MOST_RECENT_TOURNAMENT, NO_JUDGE_SHEETS
 std = Standardizer()
 
 
 def get_tournament_list(judges=False):
-    tournament_list = list(TOURNAMENTS[YEAR])  # get list of keys, not dict
-    index = tournament_list.index(MOST_RECENT_TOURNAMENT)
-    tournament_list = tournament_list[:index+1]
+    tournaments = list(TOURNAMENTS[YEAR])
+    tournaments = tournaments[:tournaments.index(MOST_RECENT_TOURNAMENT) + 1]
     if judges:
-        for t in NO_JUDGE_SHEETS:
-            try:
-                tournament_list.remove(t)
-            except ValueError:
-                pass
-    return tournament_list
+        tournaments = [t for t in tournaments if t not in NO_JUDGE_SHEETS]
+    return tournaments
 
 
 def safe_to_numeric(col):
@@ -39,10 +35,10 @@ def move_column(df, label, index):  # parse_results and parse_sections
 
 
 def drop_speechwire_rows(df):  # parse_results and parse_sections
-    df = df[df[0].str.contains("© 2004-")==False]
-    df = df[df[0] != "This tournament is being run using SpeechWire Tournament Services software - www.SpeechWire.com."]
-    df.reset_index(drop=True, inplace=True)
-    return df
+    prefixes = ("© 2004-", "This tournament is being run using SpeechWire")
+    mask = df[0].astype(str).str.startswith(prefixes)
+    return df[~mask].reset_index(drop=True)
+
 
 
 def create_event_column_list(df, tournament_name):  # parse_results and parse_sections
@@ -92,24 +88,27 @@ def drop_unneeded_rows(df, tournament_name, mode):  # parse_results and parse_se
 
 
 def add_header_row(df):
-    df.loc[-1] = df.columns.to_list() # adding a row
-    df.index = df.index + 1  # shifting index
-    df.sort_index(inplace=True)  # sorting by index
-    return df
+    header = pd.DataFrame([df.columns], columns=df.columns)
+    return pd.concat([header, df], ignore_index=True)
+
+
+def calculate_nietoc_bids(x):
+    scores = [0, 1, 3, 6, 12, 18, 24]
+    return scores[bisect_right([5, 11, 21, 51, 61, 71], x)]
 
 
 def evaluate_tournament_toc_score(x):
-    if x == 0:
+    if x < 5:
         return 0
-    if x < 20:
+    if 5 <= x < 11:
         return 1
-    if 35 > x >= 20:
-        return 2
-    if 50 > x >= 35:
+    if 11 <= x < 21:
         return 3
-    if 70 > x >= 50:
-        return 4
-    if 100 > x >= 70:
-        return 5
-    if x>=100:
+    if 21 <= x < 51:
         return 6
+    if 51 <= x < 61:
+        return 12
+    if 61 <= x < 71:
+        return 18
+    if x >= 71:
+        return 24
