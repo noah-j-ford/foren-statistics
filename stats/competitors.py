@@ -22,13 +22,6 @@ def calculate_entry_sizes(df):
     df['EntrySize'] = df.groupby(['Tournament', 'Event'])['Event'].transform('size')
     return df
 
-def group_events_by_tournament(df):
-    df_tournaments = pd.DataFrame()
-    for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
-        df_event['EntrySize'] = len(df_event)
-        df_tournaments = pd.concat([df_tournaments, df_event],axis=0)
-    return df_tournaments
-
 
 def sort_competitors_by_tournament(df):
     return df.sort_values(['Tournament', 'Competitor'], kind='stable')
@@ -139,7 +132,7 @@ def get_expanded_stats(df):
     df = (
         df
         .pipe(create_champs_placement_for_depthchart)
-        .pipe(group_events_by_tournament)
+        .pipe(calculate_entry_sizes)
         .pipe(sort_competitors_by_tournament)
         .pipe(get_competitor_stats_by_event)
     )
