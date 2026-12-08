@@ -183,7 +183,7 @@ def push_div_column_for_group_events_secondary(df):
 def add_blank_columns(df):
     for column in (['Division', 'Opps.', 'Opp. Avg', 'S1', 'S2', 'S3', 'Cume_S', 
                    'Recips_S', 'Cume_ST','Recips_ST','Semi_Sec','Semi_Rd_Rk',
-                   'Semi_Result', 'Cume_TOTAL', 'Recips_TOTAL', 'P4', 'P5', 'P6']):
+                   'SemiResult', 'Cume_TOTAL', 'Recips_TOTAL', 'P4', 'P5', 'P6']):
                    # 'Finals', 'Finals.1']):
         if column in df.columns.to_list():
             if column == 'Division':
@@ -297,7 +297,8 @@ def define_prelim_rank_columns(df):
 
 def drop_irrelevant_columns(df):
     for column in ['Spkr.', 'Spkr..1', 'Prelim', 'Prelim.1', 'Prelim.2', 'PrelimsC', 'Finals.1',
-                   '1s', '2s', '3s', '1s.1', '2s.1', '3s.1', 'Playoff', 'Opp. Avg..1', 'Drop B/W']:
+                   '1s', '2s', '3s', '1s.1', '2s.1', '3s.1', 'Playoff',  'Drop B/W',
+                   'Opp. Avg', 'Opp. Avg..1', 'Opps..1', ]:
         try:
             df.drop([column],axis=1,inplace=True)
         except KeyError:
@@ -311,7 +312,7 @@ def move_columns(df):
             'Final_Rd_Rk':17, 'FinalResult':18, 'Break':19, 'OppAvgRk':20, 'OppBeat':21,
             'F4':22, 'F5':23, 'S1':24, 'S2':25, 'S3':26,
             'Cume_S':27, 'Recips_S':28, 'Cume_ST':29, 'Recips_ST':30, 'Semi_Sec':31,
-            'Semi_Rd_Rk':32, 'Semi_Result':33, 'Cume_TOTAL':34, 'Recips_TOTAL':35,
+            'Semi_Rd_Rk':32, 'SemiResult':33, 'Cume_TOTAL':34, 'Recips_TOTAL':35,
             'P4':36, 'P5':37, 'P6':38,
             }
     for column, index in column_dict.items():

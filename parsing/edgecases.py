@@ -119,7 +119,7 @@ def process_df_semis(df):
                'All':'Recips_ST',
                'Rank':'Cume_S',
                'Recips':'Recips_S',
-               'Place':'Semi_Result'}, 
+               'Place':'SemiResult'}, 
               axis=1, inplace=True)
 
     df = df.apply(util.safe_to_numeric)
@@ -183,7 +183,7 @@ def append_semi_and_finals_data(df, df_finals, df_semis):
         )
     data_semis = util.create_container(
         ['S1', 'S2', 'S3', 'Cume_S', 'Recips_S', 'Cume_ST', 'Recips_ST', 'Semi_Sec', 'Semi_Rd_Rk',
-         'Semi_Result']
+         'SemiResult']
         )
     for i, row in df.iterrows():
         ID = row['ID']
@@ -300,28 +300,28 @@ def manually_update_nat_quals_info_semis(df):
     update_data = {
         'Moyo Ogun':  # name functions as speaker code
             {'S1':2, 'S2':2, 'S3':2, 'Cume_S':6, 
-             'Recips_ST':13, 'Semi_Sec':'B', 'Semi_Rd_Rk':2, 'Semi_Result':1},
+             'Recips_ST':13, 'Semi_Sec':'B', 'Semi_Rd_Rk':2, 'SemiResult':1},
         'Anoushka Jacob':
             {'S1':3, 'S2':1, 'S3':1, 'Cume_S':5, 
-             'Recips_ST':13, 'Semi_Sec':'A', 'Semi_Rd_Rk':1, 'Semi_Result':2},
+             'Recips_ST':13, 'Semi_Sec':'A', 'Semi_Rd_Rk':1, 'SemiResult':2},
         'Nya Curtis':
             {'S1':1, 'S2':2, 'S3':2, 'Cume_S':5, 
-             'Recips_ST':14, 'Semi_Sec':'A', 'Semi_Rd_Rk':2, 'Semi_Result':3},
+             'Recips_ST':14, 'Semi_Sec':'A', 'Semi_Rd_Rk':2, 'SemiResult':3},
         'Meher Mahl':
             {'S1':4, 'S2':1, 'S3':1, 'Cume_S':8,
-             'Recips_ST':16, 'Semi_Sec':'B', 'Semi_Rd_Rk':1, 'Semi_Result':4},
+             'Recips_ST':16, 'Semi_Sec':'B', 'Semi_Rd_Rk':1, 'SemiResult':4},
         'Claire Timperley':
             {'S1':1, 'S2':3, 'S3':4, 'Cume_S':6,
-             'Recips_ST':17, 'Semi_Sec':'B', 'Semi_Rd_Rk':3, 'Semi_Result':5},
+             'Recips_ST':17, 'Semi_Sec':'B', 'Semi_Rd_Rk':3, 'SemiResult':5},
         'Braelyn Bouton':
             {'S1':2, 'S2':3, 'S3':4, 'Cume_S':9,
-             'Recips_ST':18, 'Semi_Sec':'A', 'Semi_Rd_Rk':3, 'Semi_Result':6},
+             'Recips_ST':18, 'Semi_Sec':'A', 'Semi_Rd_Rk':3, 'SemiResult':6},
         'Brooke Samson':
             {'S1':3, 'S2':4, 'S3':3, 'Cume_S':10,
-             'Recips_ST':21, 'Semi_Sec':'B', 'Semi_Rd_Rk':4, 'Semi_Result':7},
+             'Recips_ST':21, 'Semi_Sec':'B', 'Semi_Rd_Rk':4, 'SemiResult':7},
         'Ashmiza Shaik':
             {'S1':4, 'S2':4, 'S3':3, 'Cume_S':11,
-             'Recips_ST':22, 'Semi_Sec':'A', 'Semi_Rd_Rk':4, 'Semi_Result':8},
+             'Recips_ST':22, 'Semi_Sec':'A', 'Semi_Rd_Rk':4, 'SemiResult':8},
         }
     for i, row in df.iterrows():
         if row['Tournament'] == 'NQ_N':
