@@ -47,6 +47,8 @@ TOURNAMENTS = {
 NO_JUDGE_SHEETS = ["SFL", "NQ_N", "NQ_N DX", "NQ_S", "NQ_S DX", "A3", "A4"]
 NE_NORTH_SCHOOLS = ['MN','LSW','MW','Norf','Fre','OBVH','Scotus','Marian','Benn','MS']
 NAT_QUALS_SHEETS = ['NQ_N', 'NQ_N DX', 'NQ_S', 'NQ_S DX']
+NON_NIETOC_TOURNAMENTS = ['GE', 'EHS']
+NIETOC_EVENTS = ['DI', 'DUO', 'EXT', 'HI', 'INF', 'OO', 'POI', 'IX', 'DX', 'USX']
 
 K_VALUE = 100
 D_VALUE = 500

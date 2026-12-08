@@ -10,8 +10,8 @@ import warnings
 import pandas as pd
 import numpy as np
 from standardization import Standardizer
-import stats.depthchart as dpt
-from config import ROOT
+from config import ROOT, NIETOC_EVENTS, NON_NIETOC_TOURNAMENTS
+import utils as util
 from formatting import write_sheet
 from reports.timing import progress
 warnings.filterwarnings('ignore')
@@ -23,12 +23,24 @@ def calculate_entry_sizes(df):
     return df
 
 
+def calculate_earned_nietoc_bids(df):
+    bid_level = df['EntrySize'].apply(util.get_nietoc_bid_level)
+    earned_bid = (
+        df['Event'].isin(NIETOC_EVENTS)
+        & ~df['Tournament'].isin(NON_NIETOC_TOURNAMENTS)
+        & (df['FinalResult'] <= bid_level)
+    )
+    df['Bid'] = earned_bid.astype(int)
+    return df
+
+
 def sort_competitors_by_tournament(df):
     return df.sort_values(['Tournament', 'Competitor'], kind='stable')
 
 
 def _summarize_competitor(c):
     tourn_total = c['TournamentTotal']
+    bid_total = c['Bids']
     ranks = c['Prelims Ranks']
     n_ranks = len(ranks)
 
@@ -44,6 +56,7 @@ def _summarize_competitor(c):
 
     summary = {
         'TournamentTotal': tourn_total,
+        'Bids': bid_total,
         'BreakTotal': c['BreakTotal'],
         'ChampsTotal': c['ChampsTotal'],
         'Break%': round(c['BreakTotal'] / tourn_total * 100, 2),
@@ -80,6 +93,7 @@ def get_competitor_stats_by_event(df):
             if comp not in history:
                 history[comp] = {
                     'TournamentTotal': 0,
+                    'Bids': 0,
                     'BreakTotal': 0,
                     'ChampsTotal': 0,
                     'Prelims Ranks': [],
@@ -88,6 +102,7 @@ def get_competitor_stats_by_event(df):
                 }
             c = history[comp]
             c['TournamentTotal'] += 1
+            c['Bids'] += row['Bid']
             c = collect_ranks(c, row, prelim_cols, 'Prelims')
             if row['Break'] >= 1:
                 c['BreakTotal'] += 1
@@ -133,6 +148,7 @@ def get_expanded_stats(df):
         df
         .pipe(create_champs_placement_for_depthchart)
         .pipe(calculate_entry_sizes)
+        .pipe(calculate_earned_nietoc_bids)
         .pipe(sort_competitors_by_tournament)
         .pipe(get_competitor_stats_by_event)
     )
@@ -140,27 +156,26 @@ def get_expanded_stats(df):
     stat_order = [
         'INDEX', 'Tournament', 'Event', 'Code', 'Tm', 'District', 'Class', 'Competitor', 'P1', 'P2', 
         'P3', 'Cume_P', 'OppAvgRk', 'Recips_P', 'PrelimResult', 'F1', 'F2', 'F3', 'Cume_F', 
-        'Recips_F', 'Final_Rd_Rk', 'Champs_Rd_Rk', 'FinalResult', 'Break',
-        'EntrySize', 'OppBeat', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Break%',
-        'Champs%', 'Up%', '1%', '2%', '3%', '4%', '5%', '6%', '1s', '2s', '3s', '4s', '5s', '6s',
+        'Recips_F', 'Final_Rd_Rk', 'Champs_Rd_Rk', 'FinalResult', 'Break', 'Bid',
+        'EntrySize', 'OppBeat', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Break%', 'Champs%',
+        'Up%', '1%', '2%', '3%', '4%', '5%', '6%', '1s', '2s', '3s', '4s', '5s', '6s',
         'TournamentTotal', 'BreakTotal', 'ChampsTotal',
-        'AvgChampsPlacement', 'P4', 'P5', 'P6',
+        'AvgChampsPlacement', 'Bids', 'P4', 'P5', 'P6',
         'F4', 'F5', 'S1', 'S2', 'S3', 'Cume_S', 'Recips_S', 'Semi_Rd_Rk', 'Cume_ST', 'Recips_ST',
-        'Semi_Result', 'Semi_Sec', 'Cume_TOTAL', 'Recips_TOTAL',
+        'SemiResult', 'Semi_Sec', 'Cume_TOTAL', 'Recips_TOTAL',
         ]
-    pd.Series(df.columns).value_counts()
-    df = df.reindex(columns=stat_order)
-    return df
+    return df.reindex(columns=stat_order)
 
 
 def get_competitor_stats_and_scores(df):
     #Drop single tournament stats
-    df.drop(['Tournament','EntrySize','Break','P1','P2','P3','P4',
-             'P5','P6','Cume_P','Recips_P','PrelimResult','F1','F2','F3',
-             'F4','F5','Cume_F','Recips_F', 'Final_Rd_Rk', 'Champs_Rd_Rk',
-             'FinalResult','OppBeat','OppAvgRk',
-             'S1','S2','S3','Cume_S','Semi_Rd_Rk','Recips_S','Cume_ST','Recips_ST',
-             'Semi_Result','Semi_Sec','Cume_TOTAL','Recips_TOTAL','Code'],
+    df.drop(['Code', 'Tournament', 'EntrySize', 'Break', 'Bid', 'OppBeat', 'OppAvgRk', 'Semi_Sec',
+             'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3', 
+             'Cume_P', 'Cume_F', 'Cume_S', 'Cume_ST', 'Cume_TOTAL', 
+             'Recips_P', 'Recips_F', 'Recips_S', 'Recips_ST', 'Recips_TOTAL',
+             'PrelimResult', 'FinalResult', 'SemiResult',
+             'Final_Rd_Rk', 'Champs_Rd_Rk', 'Semi_Rd_Rk',
+             ],
             axis=1, inplace=True)
     columns = df.columns.to_list()
     df_competitors = pd.DataFrame()
@@ -173,7 +188,7 @@ def get_competitor_stats_and_scores(df):
     df_competitors.columns = columns
     df_competitors.reset_index(drop=True, inplace=True)
     
-    df_competitors = dpt.calculate_depth_points(df_competitors)
+    df_competitors = util.calculate_depth_points(df_competitors)
     df_competitors['Depth Points'] = round(df_competitors['Depth Points'])
     df_competitors.rename({'Depth Points':'DepthPts'}, axis=1, inplace=True)
     df_competitors.drop(['INDEX'], axis=1, inplace=True)
