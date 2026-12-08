@@ -11,33 +11,11 @@ import warnings
 import pandas as pd
 from standardization import Standardizer
 from config import ROOT, YEAR
+import utils as util
 from formatting import write_sheet
 from reports.timing import progress
 warnings.filterwarnings('ignore')
 std = Standardizer()
-
-
-def calculate_depth_points(df):
-    """
-    Depth Points:
-        (6-Avg Prelim Rank+1) * Prelim Rounds + 
-        (6-Avg Champs Rank+1) * Champs Breaks +
-        2(Champs Breaks) + (Honors Breaks)
-    """
-    cols = ['1s', '2s', '3s', '4s', '5s', '6s', 'AvgChampsPlacement', 'ChampsTotal', 'BreakTotal']
-    df[cols] = df[cols].apply(pd.to_numeric, errors='coerce')
-    df['Depth Points'] = (
-        df['1s']*6 + 
-        df['2s']*5 + 
-        df['3s']*4 +
-        df['4s']*3 + 
-        df['5s']*2 + 
-        df['6s']*1 +
-        round((6-df['AvgChampsPlacement']+1)*df['ChampsTotal']).fillna(0) +  # Champs Points
-        df['ChampsTotal']*2 +  # Champs Breaks
-        (df['BreakTotal'] - df['ChampsTotal'])  # Honors Breaks
-    )
-    return df
 
 
 def drop_dropped_students(df):
@@ -95,7 +73,7 @@ def make_depth_chart(df, df_elo, only_mn=True):
     df['Total Champs Rank'] = round(df['ChampsTotal'] * df['AvgChampsPlacement'])
     df = (
         df
-        .pipe(calculate_depth_points)
+        .pipe(util.calculate_depth_points)
         .pipe(clean_for_display)
         .pipe(attach_elo_scores, df_elo, only_mn)
     )

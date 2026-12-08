@@ -92,23 +92,29 @@ def add_header_row(df):
     return pd.concat([header, df], ignore_index=True)
 
 
-def calculate_nietoc_bids(x):
+def get_nietoc_bid_level(x):
     scores = [0, 1, 3, 6, 12, 18, 24]
     return scores[bisect_right([5, 11, 21, 51, 61, 71], x)]
 
 
-def evaluate_tournament_toc_score(x):
-    if x < 5:
-        return 0
-    if 5 <= x < 11:
-        return 1
-    if 11 <= x < 21:
-        return 3
-    if 21 <= x < 51:
-        return 6
-    if 51 <= x < 61:
-        return 12
-    if 61 <= x < 71:
-        return 18
-    if x >= 71:
-        return 24
+def calculate_depth_points(df):
+    """
+    Depth Points:
+        (6-Avg Prelim Rank+1) * Prelim Rounds + 
+        (6-Avg Champs Rank+1) * Champs Breaks +
+        2(Champs Breaks) + (Honors Breaks)
+    """
+    cols = ['1s', '2s', '3s', '4s', '5s', '6s', 'AvgChampsPlacement', 'ChampsTotal', 'BreakTotal']
+    df[cols] = df[cols].apply(pd.to_numeric, errors='coerce')
+    df['Depth Points'] = (
+        df['1s']*6 + 
+        df['2s']*5 + 
+        df['3s']*4 +
+        df['4s']*3 + 
+        df['5s']*2 + 
+        df['6s']*1 +
+        round((6-df['AvgChampsPlacement']+1)*df['ChampsTotal']).fillna(0) +  # Champs Points
+        df['ChampsTotal']*2 +  # Champs Breaks
+        (df['BreakTotal'] - df['ChampsTotal'])  # Honors Breaks
+    )
+    return df
