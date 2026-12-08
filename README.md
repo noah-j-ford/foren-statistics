@@ -50,16 +50,18 @@ foren-statistics/
 │   └── timing.py                 # runs profiler, will control progress bar weights
 │
 ├── experiments/               # to be added; for deprecated features or functionality not wired into the main pipeline
-│   └── 
+│   ├── experiments.py            # ELO local minima, novice pipeline, etc.
+│   └── bidscraper.py             # scrapes NIETOC.org directly
 │
 ├── README.md
 ├── TODO.md
+├── requirements.txt
 └── .gitignore
 ```
 
 ## Setup
 
-Requires Python [3.x] and the packages in [requirements.txt, which I have not created yet,,,]
+Requires Python [3.x] and the packages in `requirements.txt`.
 
 The pipeline reads raw exports and write workbooks to a data folder that is **not** part of this repository. Set it in `config.py`:
 
