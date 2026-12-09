@@ -40,7 +40,6 @@ def drop_speechwire_rows(df):  # parse_results and parse_sections
     return df[~mask].reset_index(drop=True)
 
 
-
 def create_event_column_list(df, tournament_name):  # parse_results and parse_sections
     event_column_list, event_name = [[],""]
     for i, row in df.iterrows():
