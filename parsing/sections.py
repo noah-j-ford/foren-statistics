@@ -52,9 +52,9 @@ def parse_judge_column(df):
     Also it drops the room column while we're at it
     """
     df['temp'] = df['Judge(s)'].str.split(' ')  # splits into list of individual words
-    df['JudgeCode'] = df['temp'].str[0]  # pulls first "word" as the judge code
+    df['JC1'] = df['temp'].str[0]  # pulls first "word" as the judge code
     df['temp'] = df['temp'].str[1:]  # redefines temp with the code removed
-    df['Judge'] = [' '.join(map(str, j)) for j in df['temp']]  # recombines the name into one string
+    df['J1'] = [' '.join(map(str, j)) for j in df['temp']]  # recombines the name into one string
     df.drop(['Judge(s)', 'Room', 'temp'], axis=1, inplace=True)
     return df
 
@@ -90,8 +90,8 @@ def parse_to_section_by_judge():
         df = util.move_column(df, 'Round', 0)
         df = util.move_column(df, 'Event', 0)
         df = util.move_column(df, 'Tournament', 0)
-        df = util.move_column(df, 'Judge', 4)
-        df = util.move_column(df, 'JudgeCode', 4)
+        df = util.move_column(df, 'J1', 4)
+        df = util.move_column(df, 'JC1', 4)
 
         master_df_by_judge = pd.concat([master_df_by_judge, df], axis=0).reset_index(drop=True)
     return master_df_by_judge
@@ -112,20 +112,20 @@ def convert_to_section_by_room(df):
             #5 Judge round
             if all(nan_counter[i] >= 6 for i in [1, 2, 3, 4]):
                 for j in range(1,5):
-                    data[f'J{j+1}'].append(df['Judge'][i+j])
-                    data[f'JC{j+1}'].append(df['JudgeCode'][i+j])
+                    data[f'J{j+1}'].append(df['J1'][i+j])
+                    data[f'JC{j+1}'].append(df['JC1'][i+j])
             #3 judges in round (row with data is followed by 2 nan rows (2 more judges))
             elif all(nan_counter[i] >= 6 for i in [1, 2]):
-                data['J2'].append(df['Judge'][i+1])
-                data['JC2'].append(df['JudgeCode'][i+1])
-                data['J3'].append(df['Judge'][i+2])
-                data['JC3'].append(df['JudgeCode'][i+2])
+                data['J2'].append(df['J1'][i+1])
+                data['JC2'].append(df['JC1'][i+1])
+                data['J3'].append(df['J1'][i+2])
+                data['JC3'].append(df['JC1'][i+2])
                 for column in ['J4','JC4','J5','JC5']:
                     data[column].append(np.nan)
             #2 judges in round (row with data followed by one nan row but the next is not)
             elif nan_counter[1] >= 6:
-                data['J2'].append(df['Judge'][i+1])
-                data['JC2'].append(df['JudgeCode'][i+1])
+                data['J2'].append(df['J1'][i+1])
+                data['JC2'].append(df['JC1'][i+1])
                 for column in ['J3','JC3','J4','JC4','J5','JC5']:
                     data[column].append(np.nan)
             else:
@@ -136,17 +136,17 @@ def convert_to_section_by_room(df):
             df_judge[column] = data[column]
         except ValueError:
             input(column)
-    df_judge['JudgeCount'] = df_judge[['Judge', 'J2', 'J3','J4','J5']].apply(
+    df_judge['JC1'] = df_judge[['J1', 'J2', 'J3','J4','J5']].apply(
         lambda row: row.count(), axis=1)
     column_order = ['Tournament','Event','Round','Sect.',
-        'JudgeCount','JudgeCode','JC2','JC3','JC4','JC5','Judge','J2','J3','J4','J5',
+        'JudgeCount','JC1','JC2','JC3','JC4','JC5','J1','J2','J3','J4','J5',
         'Sp1','Sp2','Sp3','Sp4','Sp5','Sp6','Sp7', 'Sp8']
     df_judge = df_judge.reindex(columns=column_order)
     return df_judge
 
 
 def standardize_judge_names(df):
-    df['Judge'] = df['Judge'].apply(std.standardize_name)
+    df['J1'] = df['J1'].apply(std.standardize_name)
     return df
 
 

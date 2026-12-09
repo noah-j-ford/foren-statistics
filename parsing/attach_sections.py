@@ -24,9 +24,9 @@ def create_identifier_column(df):
 
 def create_sections_by_entry_sheet(df_results, df_sections):
     OUT_COLS = ['Tournament', 'Event', 'Code', 'Round', 'Sect.', 'JudgeCount',
-                'Judge', 'J2', 'J3', 'J4', 'J5', 'RoundSize', 'SpkOrder'] + SP_COLS
+                'J1', 'J2', 'J3', 'J4', 'J5', 'RoundSize', 'SpkOrder'] + SP_COLS
 
-    STAT_COLS = ['Sect.', 'JudgeCount', 'Judge', 'J2', 'J3', 'J4', 'J5'] + SP_COLS
+    STAT_COLS = ['Sect.', 'JudgeCount', 'J1', 'J2', 'J3', 'J4', 'J5'] + SP_COLS
 
     sec = df_sections.reset_index(drop=True)
     sp1_index = sec.columns.to_list().index('Sp1')
@@ -99,22 +99,22 @@ def create_judge_round_data(df_results, df_sections):
                     j = df_competitor['Round'].to_list().index(rd)
                     judge_count = df_competitor['JudgeCount'].to_list()[j]
                     if rd == '1':
-                        data['J1'].append(df_competitor['Judge'].to_list()[j])
+                        data['J1'].append(df_competitor['J1'].to_list()[j])
                         data['J2'].append(df_competitor['J2'].to_list()[j])
                     elif rd == '2':
-                        data['J3'].append(df_competitor['Judge'].to_list()[j])
+                        data['J3'].append(df_competitor['J1'].to_list()[j])
                         data['J4'].append(df_competitor['J2'].to_list()[j])
                     elif rd == '3':
-                        data['J5'].append(df_competitor['Judge'].to_list()[j])
+                        data['J5'].append(df_competitor['J1'].to_list()[j])
                         data['J6'].append(df_competitor['J2'].to_list()[j])
                     elif rd == 'Final':
-                        data['F1'].append(df_competitor['Judge'].to_list()[j])
+                        data['F1'].append(df_competitor['J1'].to_list()[j])
                         data['F2'].append(df_competitor['J2'].to_list()[j])
                         data['F3'].append(df_competitor['J3'].to_list()[j])
                         for column in ['F4','F5']:
                             data[column].append('')
                     elif rd == 'Semifinal':
-                        data['S1'].append(df_competitor['Judge'].to_list()[j])
+                        data['S1'].append(df_competitor['J1'].to_list()[j])
                         data['S2'].append(df_competitor['J2'].to_list()[j])
                         data['S3'].append(df_competitor['J3'].to_list()[j])
                 except ValueError:
@@ -144,18 +144,18 @@ def create_judge_round_data(df_results, df_sections):
                     j = df_competitor['Round'].astype(str).to_list().index(rd)
                     judge_count = df_competitor['JudgeCount'].to_list()[j]
                     if rd == '2' and judge_count == 2:
-                        data['J2'].append(df_competitor['Judge'].to_list()[j])
+                        data['J2'].append(df_competitor['J1'].to_list()[j])
                         data['J3'].append(df_competitor['J2'].to_list()[j])
                     elif rd == '2' and judge_count == 1 and df_competitor['JudgeCount'].to_list()[j-1] == 2:
                         #If there's 1 judge in Rd2 but the previous Rd had 2 judges
-                        data['J3'].append(df_competitor['Judge'].to_list()[j])
+                        data['J3'].append(df_competitor['J1'].to_list()[j])
                     elif rd == '1' and judge_count == 2:
-                        data['J1'].append(df_competitor['Judge'].to_list()[j])
+                        data['J1'].append(df_competitor['J1'].to_list()[j])
                         data['J2'].append(df_competitor['J2'].to_list()[j])
                     elif rd in ['1','2','3'] and judge_count == 1:
-                        data[f'J{rd}'].append(df_competitor['Judge'].to_list()[j])
+                        data[f'J{rd}'].append(df_competitor['J1'].to_list()[j])
                     elif rd == 'Final' and row['Tournament'] == 'Doane' and row['Event'] == 'OID':
-                        data['J1'].append(df_competitor['Judge'].to_list()[j])
+                        data['J1'].append(df_competitor['J1'].to_list()[j])
                         data['J2'].append(df_competitor['J2'].to_list()[j])
                         data['J3'].append(df_competitor['J3'].to_list()[j])
                         for column in ['F1','F2','F3','F4','F5']:
@@ -166,26 +166,26 @@ def create_judge_round_data(df_results, df_sections):
                         # Also. JUST CHANGE `JUDGE` TO `J1`, IT'LL MAKE YOUR LIFE SO MUCH
                         # EASIER!!!!
                     elif rd == 'Final' and judge_count == 5: #5-judge LSW Champs
-                        data['F1'].append(df_competitor['Judge'].to_list()[j])
+                        data['F1'].append(df_competitor['J1'].to_list()[j])
                         for k in range(2,6):
                             data[f'F{k}'].append(df_competitor[f'J{k}'].to_list()[j])
                     elif rd == 'Final' and judge_count == 3: #Champs Finals Rds
-                        data['F1'].append(df_competitor['Judge'].to_list()[j])
+                        data['F1'].append(df_competitor['J1'].to_list()[j])
                         data['F2'].append(df_competitor['J2'].to_list()[j])
                         data['F3'].append(df_competitor['J3'].to_list()[j])
                         for column in ['F4','F5']:
                             data[column].append('')
                     elif rd == 'Final' and judge_count == 1: #Honors/Merit/Consolation Finals Rds
-                        data['F1'].append(df_competitor['Judge'].to_list()[j])
+                        data['F1'].append(df_competitor['J1'].to_list()[j])
                         for column in ['F2','F3','F4','F5']:
                             data[column].append('')
                     elif rd == 'Final' and judge_count == 2:  # Districts Finals
-                        data['F1'].append(df_competitor['Judge'].to_list()[j])
+                        data['F1'].append(df_competitor['J1'].to_list()[j])
                         data['F2'].append(df_competitor['J2'].to_list()[j])
                         for column in ['F3','F4','F5']:
                             data[column].append('')
                     elif rd == 'Semifinal':
-                        data['S1'].append(df_competitor['Judge'].to_list()[j])
+                        data['S1'].append(df_competitor['J1'].to_list()[j])
                         data['S2'].append(df_competitor['J2'].to_list()[j])
                         data['S3'].append(df_competitor['J3'].to_list()[j])
                 except ValueError:
