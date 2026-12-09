@@ -18,7 +18,9 @@ import os
 import pandas as pd
 import numpy as np
 from multielo import MultiElo, Player
-from config import EVENT_LIST, ROOT, YEAR, TOURNAMENTS, BASE_RATING, K_VALUE, D_VALUE, EXP
+from config import ROOT, YEAR, TOURNAMENTS, EVENT_LIST, NAT_QUALS_SHEETS
+from config import BASE_RATING, K_VALUE, D_VALUE, EXP
+from config import ELO_COLS, RK_COLS, H2H_SHEETS
 from formatting import write_sheet
 import utils as util
 from reports.timing import progress
@@ -39,8 +41,7 @@ def create_elo_sections_sheet(df_results, df_sections):
     results_indexed = df_results.set_index('Unique_ID')
     id_dict = results_indexed['Competitor'].to_dict()
 
-    cols = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3']
-    data = results_indexed[cols].to_dict()
+    data = results_indexed[RK_COLS].to_dict()
 
     df_sections = map_tournament_order_onto_spreadsheet(df_sections)
     nums = [str(i) for i in range(1, 9)]
@@ -55,7 +56,7 @@ def create_elo_sections_sheet(df_results, df_sections):
     sect = df_sections['Sect.']
     j_count = df_sections['JudgeCount']
 
-    is_nq = tourn.isin(['NQ_N', 'NQ_S', 'NQ_N DX', 'NQ_S DX'])
+    is_nq = tourn.isin(NAT_QUALS_SHEETS)
     is_flighted = tourn.isin(['LSW', 'Millard South'])
     # !!! WHY DOES MY FLIGHTED TOURNAMENT CHECK NOT NEED OTHER FLIGHTED TOURNAMENTS?
     # MILLARD SOUTH ISN'T FLIGHTED. THAT'S NOT WHAT FLIGHTED MEANS
@@ -207,8 +208,7 @@ def expand_elo_stats(df_elo, df_competitors):
         data = df_stats[[column]].to_dict()[column]
         df_elo[column] = df_elo['ID'].map(data)
     df_elo.drop(['ID'],axis=1,inplace=True)
-    df_elo = df_elo[['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Up%',
-                     'Break%', 'DepthPts', 'Class', 'District']]
+    df_elo = df_elo[ELO_COLS + ['DepthPts', 'Class', 'District']]
     return df_elo
 
 
@@ -282,9 +282,7 @@ def save_elo_formatting(df, most_recent_tournament=False):
     for column in ['AvgRk','AvgChampsRk']:
         df[column] = round(df[column], 2)
     df = create_elo_tiers(df)
-    df = df[['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk',
-             'Up%', 'Break%', 'Win%', 'Pre%', 'Class', 'District', 'Tier','DepthPts']]
-
+    df = df[ELO_COLS + ['Win%', 'Pre%', 'Class', 'District', 'Tier', 'DepthPts']]
     if not most_recent_tournament:
         writer = pd.ExcelWriter(ROOT + r'\ELO.xlsx', engine='xlsxwriter')
     else:
@@ -310,7 +308,7 @@ def attach_h2h_data(writer):
             event_name = file.replace('.xlsx','')
             path = os.path.join(subdir, file)
             data = {}
-            for sheet in ['WinPct', 'Net', 'Meetings', 'Wins']:
+            for sheet in H2H_SHEETS:
                 data[sheet] = pd.read_excel(path, sheet_name=sheet)
                 data[sheet] = data[sheet].astype(str)
                 data[sheet].index = data[sheet].columns[1:]
