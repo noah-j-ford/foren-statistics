@@ -1,11 +1,10 @@
 YEAR = '26-27'
 MOST_RECENT_TOURNAMENT = 'Norris'
 
-ROOT = fr"C:\Users\noahj\Desktop\Forensics\{YEAR}"
-NAME_CORRECTIONS_PATH = r"C:\Users\noahj\Desktop\Forensics\Code\Standardization.xlsx"
-TIMINGS_PATH = r"C:\Users\noahj\Desktop\Forensics\Code\foren-statistics\reports\timings.json"
-EVENT_LIST = ['DI', 'DUO', 'ENT', 'EXT', 'HI', 'IMP', 'INF', 'OID', 'OO', 'POE', 'POI']
-ROUND_NAMES = ['1', '2', '3', 'Final', 'Semifinal']  # only used by stats_sections...
+BASE_DIR = r"C:\Users\noahj\Desktop\Forensics"
+ROOT = BASE_DIR + rf"\{YEAR}"
+NAME_CORRECTIONS_PATH = BASE_DIR + r"\Code\Standardization.xlsx"
+TIMINGS_PATH = BASE_DIR + r"\foren-statistics\reports\timings.json"
 
 TOURNAMENTS = {
     '26-27': {
@@ -45,12 +44,16 @@ TOURNAMENTS = {
     },
 }
 
+EVENT_LIST = ['DI', 'DUO', 'ENT', 'EXT', 'HI', 'IMP', 'INF', 'OID', 'OO', 'POE', 'POI']
+ROUND_NAMES = ['1', '2', '3', 'Final', 'Semifinal']  # only used by stats_sections...
+
 NO_JUDGE_SHEETS = ["SFL", "NQ_N", "NQ_N DX", "NQ_S", "NQ_S DX", "A3", "A4"]
 NE_NORTH_SCHOOLS = ['MN', 'LSW', 'MW', 'Norf', 'Fre', 'OBVH', 'Scotus', 'Marian', 'Benn', 'MS']
 NAT_QUALS_SHEETS = ['NQ_N', 'NQ_N DX', 'NQ_S', 'NQ_S DX']
 NON_NIETOC_TOURNAMENTS = ['GE', 'EHS']
 NIETOC_EVENTS = ['DI', 'DUO', 'EXT', 'HI', 'INF', 'OO', 'POI', 'IX', 'DX', 'USX']
 
+# Elo settings
 K_VALUE = 100
 D_VALUE = 500
 EXP = 1
@@ -58,3 +61,21 @@ BASE_RATING = 1000
 
 NO_OID_FLAG = False
 SAVE_H2H_PRELIM_SHEETS = True
+
+# Columns
+P_COLS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']
+F_COLS = ['F1', 'F2', 'F3', 'F4', 'F5']
+S_COLS = ['S1', 'S2', 'S3']
+RK_COLS = P_COLS + F_COLS + S_COLS
+
+J_COLS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6']
+JF_COLS = ['JF1', 'JF2', 'JF3', 'JF4', 'JF5']
+JS_COLS = ['JS1', 'JS2', 'JS3']
+SP_COLS = ['Sp1', 'Sp2', 'Sp3', 'Sp4', 'Sp5', 'Sp6', 'Sp7', 'Sp8']
+SC_COLS = ['Sc1', 'Sc2', 'Sc3', 'ScF', 'ScS']
+SZ_COLS = ['Sz1', 'Sz2', 'Sz3', 'SzF', 'SzS']
+
+JUDGE_COLS = ['Competitor', 'Cume_P', 'Cume_F', 'PrelimResult', 'FinalResult'] + RK_COLS
+H2H_COLS = ['Competitor', 'Tournament', 'Event', 'Code'] + P_COLS[:3] + F_COLS + S_COLS + SC_COLS
+H2H_SHEETS = ['WinPct', 'Net', 'Meetings', 'Wins']
+ELO_COLS = ['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Up%', 'Break%']
