@@ -1,5 +1,6 @@
 # Python
 __pycache__/
+.spyproject/
 *.py[cod]
 
 # Data (lives at ROOT, outside the repo)
