@@ -11,6 +11,7 @@ Creates:
     - Proto-Results by Entry
 """
 
+import re
 import warnings
 import pandas as pd
 import numpy as np
@@ -197,35 +198,15 @@ def add_blank_columns(df):
     return df
 
 
-def split_ranks_string_to_list(x):
-    """123->[1,2,3]; 12->[1,2,np.nan]; 1->[1,np.nan, np.nan]; etc."""
-    ranks = [np.nan, np.nan, np.nan, np.nan, np.nan, np.nan]
-    if pd.notna(x):
-        ranks = [x[i] if i < len(x) else np.nan for i in range(6)]
-        if len(x) > 6:
-            print(x, len(x)) # For debugging purposes
-    return ranks
-
-
-def handle_flighted_tournaments(df):
-    df['PrelimsA'] = df['PrelimsA'].astype('str')
-    df['PrelimsB'] = df['PrelimsB'].astype('str')
-    df['PrelimRanks'] = df['PrelimsA'] + df['PrelimsB']
-    df['PrelimRanks'] = df['PrelimRanks'].apply(split_ranks_string_to_list)
-    df['P1'] = df['PrelimRanks'].apply(lambda x: x[0]).astype(int, errors='ignore')
-    df['P2'] = df['PrelimRanks'].apply(lambda x: x[1]).astype(int, errors='ignore')
-    df['P3'] = df['PrelimRanks'].apply(lambda x: x[2]).astype(int, errors='ignore')
-    df.drop(['PrelimsA','PrelimsB','PrelimRanks'],axis=1,inplace=True)
-    return df
-
-
-def handle_nat_quals(df):
-    df['PrelimRanks'] = df['PrelimsA'] + ', ' + df['PrelimsB'] + ', ' + df['PrelimsC']
-    df['PrelimRanks'] = df['PrelimRanks'].str.replace(', ','')
-    df['PrelimRanks'] = df['PrelimRanks'].apply(split_ranks_string_to_list)
-    for i in range(6):
-        df[f'P{i+1}'] = df['PrelimRanks'].apply(lambda x: x[i]).astype(int,errors='ignore')
-    return df
+def split_prelim_columns(df, cols, num_ranks):
+    """Combines multiple prelim rank columns and splits each digit into P1..P{num_ranks}."""
+    combined = pd.Series('', index=df.index)
+    for col in cols:
+        combined = combined + df[col].fillna('').astype(str)
+    combined = combined.str.replace(', ', '', regex=False)
+    for i in range(num_ranks):
+        df[f'P{i + 1}'] = pd.to_numeric(combined.str[i], errors='coerce').astype('Int64')
+    return df.drop(columns=cols)
 
 
 def handle_two_ranks(df):
@@ -234,25 +215,17 @@ def handle_two_ranks(df):
         df.rename({'PrelimsA':'P1', 'PrelimsB':'P2'},axis=1,inplace=True)
         df['P3'] = ''
     else:
-        df = handle_flighted_tournaments(df)
+        df = split_prelim_columns(df, ['PrelimsA', 'PrelimsB'], num_ranks=3)
     return df
 
 
 def clean_ranks_down_to_integers(x):
-    if type(x) == int or type(x) == float: #It's "1" or nan
-        if pd.notna(x):
-            x = int(x)
+    if pd.isna(x):
         return x
-    if ', ' in x: #It is either "1, 1" or "1 (50), 1 (50)"
-        x = x.split(', ')
-        x_list = []
-        for item in x:
-            x_list.append(item[0])
-        x = ''.join(x_list) #"1, 1, 1" -> 111; "1 (50), 1 (50)" -> '11'
-        return x
-    if '(' in x: #It's "1 (50)"
-        x = int(x[0]) #"1 (50)" -> 1
-        return x
+    if isinstance(x, (int, float)):
+        return int(x)
+    # Remove speaker points like '(50)' and non-digits, leaving just the ranks ('111')
+    return re.sub(r'\(.*?\)|\D', '', str(x))
 
 
 def define_prelim_rank_columns(df):
@@ -284,7 +257,7 @@ def define_prelim_rank_columns(df):
             df[column] = df[column].apply(clean_ranks_down_to_integers)
 
     if 'PrelimsC' in df.columns.to_list():
-        df = handle_nat_quals(df)
+        df = split_prelim_columns(df, ['PrelimsA', 'PrelimsB', 'PrelimsC'], num_ranks=6)
     if 'PrelimsA' in df.columns.to_list() and 'PrelimsB' in df.columns.to_list():
         for column in ['PrelimsA','PrelimsB']:
             df[column] = df[column].apply(clean_ranks_down_to_integers)
@@ -329,30 +302,20 @@ def rename_columns(df):
 
 
 def handle_finals_ranks(df):
-    #For when Results sheet already splits finals ranks into 3 columns
-    if 'Unnamed: 12' in df.columns.to_list() and 'Unnamed: 13' in df.columns.to_list():
-        df.rename({'Finals':'F1','Unnamed: 12':'F2','Unnamed: 13':'F3'},axis=1,inplace=True)
-        df['F4'] = np.nan
-        df['F5'] = np.nan
-        return df
-    if 'Unnamed: 13' in df.columns.to_list() and 'Unnamed: 14' in df.columns.to_list():
-        df.rename({'Finals':'F1','Unnamed: 13':'F2','Unnamed: 14':'F3'},axis=1,inplace=True)
+    # For when Results sheet already splits finals ranks into 3 columns
+    if 'Unnamed: 13' in df.columns:
+        second_col = 'Unnamed: 12' if 'Unnamed: 12' in df.columns else 'Unnamed: 14'
+        f2_col, f3_col = sorted([second_col, 'Unnamed: 13'])
+        df = df.rename(columns={'Finals': 'F1', f2_col: 'F2', f3_col: 'F3'})
         df['F4'] = np.nan
         df['F5'] = np.nan
         return df
 
-    df['Finals'] = df['Finals'].apply(clean_ranks_down_to_integers)
-    df['Finals'] = df['Finals'].astype('str')
-    df['Finals'] = df['Finals'].apply(split_ranks_string_to_list)  #'111' -> ['1','1','1']
-    for i in range(0, 5):  #Creates F1, F2, F3, F4, and F5
-        df[f'F{i+1}'] = (
-            df['Finals']
-            .str[i]
-            .replace('0', np.nan)
-            .astype('float64')
-        )
-    df.drop(['Finals'], axis=1, inplace=True)
-    return df
+    finals_str = df['Finals'].apply(clean_ranks_down_to_integers).fillna('').astype(str)
+    for i in range(5):
+        df[f'F{i + 1}'] = pd.to_numeric(finals_str.str[i].replace('0', np.nan), errors='coerce')
+
+    return df.drop(columns=['Finals'])
 
 
 def calculate_recips(x):
@@ -458,30 +421,23 @@ def add_prelim_result(df):
 
 
 def fix_finalresult(df):
-    data = []
-    for i, row in df.iterrows():
-        if row['FinalResult'] != 'PrelimResult':
-            data.append(df['FinalResult'][i])
-        else:
-            data.append(df['PrelimResult'][i])
-    df['FinalResult'] = data
+    df['FinalResult'] = (
+        df['FinalResult']
+        .where(df['FinalResult'] != 'PrelimResult', df['PrelimResult'])
+    )
     return df
 
-
 def add_index_column(df):
-    df.reset_index(inplace=True)
-    df.rename({'index':'INDEX'}, axis=1, inplace=True)
-    df['INDEX'] = df['INDEX']+1 #1-indexed rather than 0-indexed
+    """Adds 1-indexed (rather than 0-indexed) INDEX column at position 0"""
+    df.insert(0, 'INDEX', range(1, len(df) + 1))
     return df
 
 
 def sort_sheet(df):
-    tournament_order = TOURNAMENTS[YEAR].keys()
-    df['Tournament'] = pd.Categorical(df['Tournament'], tournament_order)
-    df.sort_values(['Tournament', 'Event', 'FinalResult'],
-                   ascending=[False, True, True], inplace=True)
-    df.reset_index(drop=True, inplace=True)
-    return df
+    df['Tournament'] = pd.Categorical(df['Tournament'], categories=list(TOURNAMENTS[YEAR]))
+    return df.sort_values(
+        ['Tournament', 'Event', 'FinalResult'], ascending=[False, True, True], ignore_index=True
+    )
 
 
 def mimic_excel_column_name_conventions(df):
