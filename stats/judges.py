@@ -13,7 +13,7 @@ import pandas as pd
 import numpy as np
 from standardization import Standardizer
 import utils as util
-from config import ROOT, NAT_QUALS_SHEETS
+from config import ROOT, NAT_QUALS_SHEETS, F_COLS, S_COLS, JUDGE_COLS
 from formatting import write_sheet
 from reports.timing import progress
 warnings.filterwarnings('ignore')
@@ -23,14 +23,11 @@ ROUND_RANK_PREFIXES = {
     ('1', 2): ['P1', 'P2'],
     ('2', 2): ['P2', 'P3'],  # Manually overriden to P3, P4 for Nat Quals
     ('3', 2): ['P5', 'P6'],  # Nat Quals
-    ('Final', 3): ['F1', 'F2', 'F3'],  # Champs OR 3-judge Honors; Overridden to S{#} for Semis
-    ('Final', 5): ['F1', 'F2', 'F3', 'F4', 'F5'],
-    ('Final', 2): ['F1', 'F2'],
-    ('Semifinal', 3): ['S1', 'S2', 'S3'],
+    ('Final', 3): F_COLS[:3],  # Champs OR 3-judge Honors; Overridden to S{#} for Semis
+    ('Final', 5): F_COLS[:5],
+    ('Final', 2): F_COLS[:2],
+    ('Semifinal', 3): S_COLS,
 }
-
-STATS = ['Competitor', 'Cume_P', 'Cume_F', 'PrelimResult', 'FinalResult',
-         'P1', 'P2', 'P3', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3']
 
 
 def create_judge_sections(df):
@@ -45,7 +42,7 @@ def create_reference_dict(df):
     for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
         data.setdefault(tournament_name, {})[event_name] = {
             stat: dict(zip(df_event['Code'], df_event[stat]))
-            for stat in STATS
+            for stat in JUDGE_COLS
         }
     return data
 
@@ -58,7 +55,7 @@ def map_reference_dict(df, data):
     for (tournament_name, event_name), df_event in df.groupby(['Tournament', 'Event']):
         df_event = df_event.copy()
         event_data = data[tournament_name][event_name]
-        for stat in STATS:
+        for stat in JUDGE_COLS:
             for num in sp_nums:
                 df_event[f"{stat}_{num}"] = df_event[f"Sp{num}"].map(event_data[stat])
         frames.append(df_event)
@@ -263,9 +260,8 @@ def save_judge_formatting(df):
     df = df.sort_values(['Rounds', 'Ballots'], ascending=[False, False]).reset_index(drop=True)
     df.rename({'Team':'Tm', 'Rounds':'Rds'}, axis=1, inplace=True)
     df = util.add_header_row(df)
-    writer = pd.ExcelWriter(ROOT + r'\Stats by Judges.xlsx', engine='xlsxwriter')
-    write_sheet(writer, df, "Judges", layout="judge_stats", index=False, header=False)
-    writer.close()
+    with pd.ExcelWriter(ROOT + r'\Stats by Judges.xlsx', engine='xlsxwriter') as writer:
+        write_sheet(writer, df, "Judges", layout="judge_stats", index=False, header=False)
 
 
 def create_stats_by_judge(df):
