@@ -67,6 +67,8 @@ P_COLS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']
 F_COLS = ['F1', 'F2', 'F3', 'F4', 'F5']
 S_COLS = ['S1', 'S2', 'S3']
 RK_COLS = P_COLS + F_COLS + S_COLS
+NS_COLS = ['1s', '2s', '3s', '4s', '5s', '6s']
+NP_COLS = ['1%', '2%', '3%', '4%', '5%', '6%']
 
 J_COLS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6']
 JF_COLS = ['JF1', 'JF2', 'JF3', 'JF4', 'JF5']
@@ -79,3 +81,6 @@ JUDGE_COLS = ['Competitor', 'Cume_P', 'Cume_F', 'PrelimResult', 'FinalResult'] +
 H2H_COLS = ['Competitor', 'Tournament', 'Event', 'Code'] + P_COLS[:3] + F_COLS + S_COLS + SC_COLS
 H2H_SHEETS = ['WinPct', 'Net', 'Meetings', 'Wins']
 ELO_COLS = ['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Up%', 'Break%']
+DEPTH_CHART_COLS = [
+    'Event', 'Competitor', 'Champs%', 'AvgRk', 'AvgChampsPlacement', 'TournamentTotal',
+    'BreakTotal', 'ChampsTotal', 'Ballots'] + NS_COLS
