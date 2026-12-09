@@ -11,9 +11,10 @@ import copy
 import pandas as pd
 import numpy as np
 from config import EVENT_LIST, ROOT, NO_OID_FLAG, SAVE_H2H_PRELIM_SHEETS
+from config import H2H_COLS, H2H_SHEETS, F_COLS, S_COLS
 from formatting import write_sheet
 from reports.timing import progress
-    
+
 
 def collect_data(df):
     """
@@ -54,9 +55,8 @@ def update_win_counts(event_name, competitors, is_prelim, wins_matrix, data, pre
 
 def run_pairwise_comparisons(df, data):
     prelim_data = copy.deepcopy(data) 
-    # .copy() only copies the outer layer of a dict; .deepcopy() makes a copy of all nested dicts.
-    ballot_data = {'Sc1':['P1'], 'Sc2':['P2'], 'Sc3':['P3'],
-                   'ScF':['F1','F2','F3','F4','F5'], 'ScS':['S1','S2','S3']}
+    # TODO: wire in P4/P5/P6
+    ballot_data = {'Sc1':['P1'], 'Sc2':['P2'], 'Sc3':['P3'], 'ScF': F_COLS, 'ScS': S_COLS}
     for (tournament_name, event_name), df_event in progress(df.groupby(['Tournament', 'Event'])):
         for section_name, cols in ballot_data.items():
             valid_cols = [c for c in cols if c in df_event.columns]
@@ -108,41 +108,37 @@ def add_headers(data_sheets):
 
 
 def save_h2h_excel(writer, data):
-    for sheet in ['WinPct', 'Net', 'Meetings', 'Wins']:
+    for sheet in H2H_SHEETS:
         df = data[sheet].reset_index()
         df.rename({'index': 'Attacker ↓'}, axis=1, inplace=True)
         if sheet == 'WinPct':
             write_sheet(writer, df, sheet, layout="h2h_winpct", index=False, header=None)
         else:
             write_sheet(writer, df, sheet, layout="h2h_counts", index=False, header=None)
-    writer.close()
 
 
 def h2h_event_sheets(data, prelim_data):
-    # !!! fix error OSError: Cannot save file into a non-existent directory: when save on new year
+    # TODO: fix error OSError: Cannot save file into a non-existent directory: when save on new year
     for event_name in data:
         if event_name == 'OID' and NO_OID_FLAG:
             pass
         else:
             for section_choice in ['Prelims', 'All']:
                 if section_choice == 'All':
-                    writer = pd.ExcelWriter(ROOT + rf'\H2H\All Classes\{event_name}.xlsx',
-                                            engine='xlsxwriter')
+                    writer_path = ROOT + rf'\H2H\All Classes\{event_name}.xlsx'
                 elif SAVE_H2H_PRELIM_SHEETS:
-                    writer = pd.ExcelWriter(
-                        ROOT + rf'\H2H\All Classes (Prelims)\{event_name}.xlsx',
-                                            engine='xlsxwriter')
+                    writer_path = ROOT + rf'\H2H\All Classes (Prelims)\{event_name}.xlsx'
                 else:
                     continue
                 data_sheets = calculate_h2h_data_sheets(event_name, section_choice, 
                                                         data, prelim_data)
                 data_sheets = add_headers(data_sheets)
-                save_h2h_excel(writer, data_sheets)  
+                with pd.ExcelWriter(writer_path, engine='xlsxwriter') as writer:
+                    save_h2h_excel(writer, data_sheets)
 
 
 def make_h2hs(df):
     data = collect_data(df)
-    df = df[['Competitor','Tournament','Event','Code','P1','P2','P3','F1','F2','F3','F4','F5',
-             'S1','S2','S3','Sc1','Sc2','Sc3','ScF','ScS']]
+    df = df[H2H_COLS]
     data, prelim_data = run_pairwise_comparisons(df, data)
     h2h_event_sheets(data, prelim_data)
