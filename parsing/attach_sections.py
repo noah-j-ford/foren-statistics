@@ -23,10 +23,14 @@ def create_identifier_column(df):
 
 
 def create_sections_by_entry_sheet(df_results, df_sections):
-    OUT_COLS = ['Tournament', 'Event', 'Code', 'Round', 'Sect.', 'JudgeCount',
-                'J1', 'J2', 'J3', 'J4', 'J5', 'RoundSize', 'SpkOrder'] + SP_COLS
+    OUT_COLS = (
+        ['Tournament', 'Event', 'Code', 'Round', 'Sect.', 'JudgeCount'] 
+        + J_COLS 
+        + ['RoundSize', 'SpkOrder'] 
+        + SP_COLS
+    )
 
-    STAT_COLS = ['Sect.', 'JudgeCount', 'J1', 'J2', 'J3', 'J4', 'J5'] + SP_COLS
+    STAT_COLS = ['Sect.', 'JudgeCount'] + J_COLS + SP_COLS
 
     sec = df_sections.reset_index(drop=True)
     sp1_index = sec.columns.to_list().index('Sp1')

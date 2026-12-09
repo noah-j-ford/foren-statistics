@@ -10,7 +10,7 @@ Creates:
 import pandas as pd
 import numpy as np
 from standardization import Standardizer
-from config import ROOT
+from config import ROOT, J_COLS, JC_COLS, SP_COLS
 import utils as util
 from reports.timing import progress
 std = Standardizer()
@@ -34,8 +34,7 @@ def set_column_names(df):
     If there has been a section of 8, it will set all the way through Sp8. If that fails,
     it tries for Sp7, Sp6, and finally Sp5.
     """
-    columns = ['Sect.', 'Judge(s)', 'Room', 'Sp1', 'Sp2', 'Sp3', 'Sp4', 'Sp5',
-               'Sp6', 'Sp7', 'Sp8']   
+    columns = ['Sect.', 'Judge(s)', 'Room'] + SP_COLS
     for col_count in [len(columns), len(columns)-1, len(columns)-2, len(columns)-3]:
         try:
             df.columns = columns[:col_count+1]
@@ -98,7 +97,7 @@ def parse_to_section_by_judge():
 
 
 def convert_to_section_by_room(df):
-    data = util.create_container(['J2', 'J3', 'J4', 'J5', 'JC2', 'JC3', 'JC4', 'JC5'])
+    data = util.create_container(J_COLS[1:] + JC_COLS[1:])
     df_judge = df[df.isna().sum(axis=1) < 7].reset_index(drop=True)
     for i, row in df.iterrows():
         nans = sum(df.iloc[i].isna())
@@ -120,27 +119,24 @@ def convert_to_section_by_room(df):
                 data['JC2'].append(df['JC1'][i+1])
                 data['J3'].append(df['J1'][i+2])
                 data['JC3'].append(df['JC1'][i+2])
-                for column in ['J4','JC4','J5','JC5']:
+                for column in ['J4','JC4','J5','JC5','J6','JC6']:
                     data[column].append(np.nan)
             #2 judges in round (row with data followed by one nan row but the next is not)
             elif nan_counter[1] >= 6:
                 data['J2'].append(df['J1'][i+1])
                 data['JC2'].append(df['JC1'][i+1])
-                for column in ['J3','JC3','J4','JC4','J5','JC5']:
+                for column in ['J3','JC3','J4','JC4','J5','JC5','J6','JC6']:
                     data[column].append(np.nan)
             else:
-                for column in ['J2','JC2','J3','JC3','J4','JC4','J5','JC5']:
+                for column in ['J2','JC2','J3','JC3','J4','JC4','J5','JC5','J6','JC6']:
                     data[column].append(np.nan)
     for column in data:
         try:
             df_judge[column] = data[column]
         except ValueError:
             input(column)
-    df_judge['JC1'] = df_judge[['J1', 'J2', 'J3','J4','J5']].apply(
-        lambda row: row.count(), axis=1)
-    column_order = ['Tournament','Event','Round','Sect.',
-        'JudgeCount','JC1','JC2','JC3','JC4','JC5','J1','J2','J3','J4','J5',
-        'Sp1','Sp2','Sp3','Sp4','Sp5','Sp6','Sp7', 'Sp8']
+    df_judge['JudgeCount'] = df_judge[J_COLS].apply(lambda row: row.count(), axis=1)
+    column_order = ['Tournament','Event','Round','Sect.','JudgeCount'] + JC_COLS + J_COLS + SP_COLS
     df_judge = df_judge.reindex(columns=column_order)
     return df_judge
 

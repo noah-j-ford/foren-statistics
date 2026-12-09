@@ -1,10 +1,10 @@
-YEAR = '26-27'
-MOST_RECENT_TOURNAMENT = 'Norris'
+YEAR = '25-26'
+MOST_RECENT_TOURNAMENT = 'A4'
 
 BASE_DIR = r"C:\Users\noahj\Desktop\Forensics"
 ROOT = BASE_DIR + rf"\{YEAR}"
 NAME_CORRECTIONS_PATH = BASE_DIR + r"\Code\Standardization.xlsx"
-TIMINGS_PATH = BASE_DIR + r"\foren-statistics\reports\timings.json"
+TIMINGS_PATH = BASE_DIR + r"\Code\foren-statistics\reports\timings.json"
 
 TOURNAMENTS = {
     '26-27': {
@@ -71,6 +71,7 @@ NS_COLS = ['1s', '2s', '3s', '4s', '5s', '6s']
 NP_COLS = ['1%', '2%', '3%', '4%', '5%', '6%']
 
 J_COLS = ['J1', 'J2', 'J3', 'J4', 'J5', 'J6']
+JC_COLS = ['JC1', 'JC2', 'JC3', 'JC4', 'JC5', 'JC6']
 JF_COLS = ['JF1', 'JF2', 'JF3', 'JF4', 'JF5']
 JS_COLS = ['JS1', 'JS2', 'JS3']
 SP_COLS = ['Sp1', 'Sp2', 'Sp3', 'Sp4', 'Sp5', 'Sp6', 'Sp7', 'Sp8']

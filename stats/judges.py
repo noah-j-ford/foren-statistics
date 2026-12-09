@@ -181,8 +181,8 @@ def count_ballots(df):
 
 def create_judge_sheet(df):
     data = util.create_container(['Judge', 'Rounds', 'Ballots', 'Score', 'Squared'])
-    df['Judge'] = df['Judge'].apply(std.standardize_name)
-    for judge_name, df_judge in progress(df.groupby('Judge')):
+    df['J1'] = df['J1'].apply(std.standardize_name)
+    for judge_name, df_judge in progress(df.groupby('J1')):
         data['Judge'].append(judge_name)
         data['Rounds'].append(len(df_judge))
         data['Ballots'].append(count_ballots(df_judge))
