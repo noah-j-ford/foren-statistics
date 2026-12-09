@@ -10,7 +10,7 @@ import warnings
 import pandas as pd
 import numpy as np
 from standardization import Standardizer
-from config import ROOT, NIETOC_EVENTS, NON_NIETOC_TOURNAMENTS
+from config import ROOT, NIETOC_EVENTS, NON_NIETOC_TOURNAMENTS, P_COLS, F_COLS, RK_COLS
 import utils as util
 from formatting import write_sheet
 from reports.timing import progress
@@ -82,8 +82,8 @@ def collect_ranks(c, row, cols, rd):
 
 def get_competitor_stats_by_event(df):
     df = df.sort_values(['Event', 'INDEX'], ascending=[True, False]).copy()
-    prelim_cols = [col for col in ['P1', 'P2', 'P3', 'P4', 'P5', 'P6'] if col in df.columns]
-    final_cols = [col for col in ['F1', 'F2', 'F3', 'F4', 'F5'] if col in df.columns]
+    prelim_cols = [col for col in P_COLS if col in df.columns]
+    final_cols = [col for col in F_COLS if col in df.columns]
     frames = []
     for _, df_event in df.groupby('Event', sort=False):
         history = {}
@@ -169,13 +169,14 @@ def get_expanded_stats(df):
 
 def get_competitor_stats_and_scores(df):
     #Drop single tournament stats
-    df.drop(['Code', 'Tournament', 'EntrySize', 'Break', 'Bid', 'OppBeat', 'OppAvgRk', 'Semi_Sec',
-             'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3',
-             'Cume_P', 'Cume_F', 'Cume_S', 'Cume_ST', 'Cume_TOTAL', 
-             'Recips_P', 'Recips_F', 'Recips_S', 'Recips_ST', 'Recips_TOTAL',
-             'PrelimResult', 'FinalResult', 'SemiResult',
-             'Final_Rd_Rk', 'Champs_Rd_Rk', 'Semi_Rd_Rk',
-             ],
+    df.drop(
+        ['Code', 'Tournament', 'EntrySize', 'Break', 'Bid', 'OppBeat', 'OppAvgRk', 'Semi_Sec'] +
+        RK_COLS +
+        ['Cume_P', 'Cume_F', 'Cume_S', 'Cume_ST', 'Cume_TOTAL', 
+         'Recips_P', 'Recips_F', 'Recips_S', 'Recips_ST', 'Recips_TOTAL',
+         'PrelimResult', 'FinalResult', 'SemiResult',
+         'Final_Rd_Rk', 'Champs_Rd_Rk', 'Semi_Rd_Rk',
+         ],
             axis=1, inplace=True)
     columns = df.columns.to_list()
     df_competitors = pd.DataFrame()
