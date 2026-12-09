@@ -7,7 +7,7 @@ Creates:
 
 import pandas as pd
 import numpy as np
-from utils import add_header_row
+import utils as util
 from config import ROOT, EVENT_LIST
 from formatting import write_sheet
 from reports.timing import progress
@@ -79,8 +79,8 @@ def get_school_stats(df, champs=False):  #CLAUDE
 
 
 def save_stats_by_school(df_schools, df_schools_champs):
-    df_schools = add_header_row(df_schools)
-    df_schools_champs = add_header_row(df_schools_champs)
+    df_schools = util.add_header_row(df_schools)
+    df_schools_champs = util.add_header_row(df_schools_champs)
     with pd.ExcelWriter(ROOT + r'\Code\Stats by School.xlsx', engine='xlsxwriter') as writer:
         write_sheet(writer, df_schools, "Prelims", "school_stats", index=False, header=None)
         write_sheet(writer, df_schools_champs, "Champs", "school_stats", index=False, header=None)
