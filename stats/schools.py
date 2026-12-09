@@ -15,25 +15,25 @@ from reports.timing import progress
 
 def get_event_group_stats(data, school_name):
     data[school_name]['LP'] = (
-        data[school_name]['EXT'] + 
+        data[school_name]['EXT'] +
         data[school_name]['IMP']
         )/2
-    
+
     data[school_name]['Group'] = (
-        data[school_name]['DUO'] + 
+        data[school_name]['DUO'] +
         data[school_name]['OID']
         )/2
-    
+
     data[school_name]['PA'] = (
-        data[school_name]['OO'] + 
+        data[school_name]['OO'] +
         data[school_name]['INF'] +
         data[school_name]['ENT']
         )/3
-    
+
     data[school_name]['Interp'] = (
-        data[school_name]['HI'] + 
-        data[school_name]['DI'] + 
-        data[school_name]['POI'] + 
+        data[school_name]['HI'] +
+        data[school_name]['DI'] +
+        data[school_name]['POI'] +
         data[school_name]['POE']
         )/4
     return data
@@ -81,11 +81,10 @@ def get_school_stats(df, champs=False):  #CLAUDE
 def save_stats_by_school(df_schools, df_schools_champs):
     df_schools = add_header_row(df_schools)
     df_schools_champs = add_header_row(df_schools_champs)
-    writer = pd.ExcelWriter(ROOT + r'\Code\Stats by School.xlsx', engine='xlsxwriter')
-    write_sheet(writer, df_schools, "Prelims", "school_stats", index=False, header=None)
-    write_sheet(writer, df_schools_champs, "Champs", "school_stats", index=False, header=None)
-    writer.close()
-    
+    with pd.ExcelWriter(ROOT + r'\Code\Stats by School.xlsx', engine='xlsxwriter') as writer:
+        write_sheet(writer, df_schools, "Prelims", "school_stats", index=False, header=None)
+        write_sheet(writer, df_schools_champs, "Champs", "school_stats", index=False, header=None)
+
 
 def create_stats_by_school(df):
     df_schools = get_school_stats(df)

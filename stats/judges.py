@@ -9,7 +9,6 @@ Creates:
 """
 
 import warnings
-warnings.filterwarnings('ignore')
 import pandas as pd
 import numpy as np
 from standardization import Standardizer
@@ -17,6 +16,7 @@ import utils as util
 from config import ROOT, NAT_QUALS_SHEETS
 from formatting import write_sheet
 from reports.timing import progress
+warnings.filterwarnings('ignore')
 std = Standardizer()
 
 ROUND_RANK_PREFIXES = {
@@ -66,7 +66,7 @@ def map_reference_dict(df, data):
 
 
 def filter_to_exact_section(df, row):
-    # (each row equals one judge) 
+    # (each row equals one judge)
     cols = ['Tournament', 'Event', 'Round', 'Sect.']
     temp = df[(df[cols] == row[cols]).all(axis=1)]
     temp = temp.reset_index()
@@ -85,7 +85,7 @@ def check_if_round_one_had_two_judges(df, row):
 def determine_ranks_list(df, row, i):
     temp = filter_to_exact_section(df, row)
     judge_count = len(temp)
-    rd, sect = row['Round'], row['Sect.']    
+    rd, sect = row['Round'], row['Sect.']
     if judge_count > 1:
         if (rd, judge_count) not in ROUND_RANK_PREFIXES:
             return None
@@ -117,7 +117,7 @@ def clean_judge_expanded(df):
     df.reset_index(drop=True, inplace=True)
     for i, row in progress(df.iterrows(), total=len(df)):
         ranks = determine_ranks_list(df, row, i)
-        for j, rank in enumerate(ranks): 
+        for j, rank in enumerate(ranks):
             df.at[i, f'Rk_{j+1}'] = rank
     return df
 
@@ -213,7 +213,7 @@ def process_comment_length():
     for sheet in util.get_tournament_list(judges=True):
         tempdf = pd.read_excel(ROOT + r'\Manual\Judge Comment Length (Raw Format).xlsx',
                                 sheet_name=sheet)
-        for i, row in tempdf.iterrows():
+        for _, row in tempdf.iterrows():
             judge = std.standardize_name(row['Judge'])
             if judge not in judges:
                 judges[judge] = util.create_container(['Team', 'Length', 'Ballots', 'Characters'])
@@ -226,7 +226,7 @@ def process_comment_length():
             judges[judge]['Ballots'].append(ballots)
             judges[judge]['Characters'].append(characters)
     return process_judge_data(judges)
-        
+
 
 def combine_ballots_and_error(df_ballots, df_judges):
     # left merge starting from df_judges naturally drops any novice-only judges in df_ballots

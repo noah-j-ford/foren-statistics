@@ -1,24 +1,24 @@
+import json
+import time
 import pstats
-import pandas as pd
-
-import json, time
 from contextlib import contextmanager
 from pathlib import Path
+import pandas as pd
 from tqdm import tqdm
 from config import TIMINGS_PATH
 
 TIMINGS = Path(TIMINGS_PATH)
-STAGE_NAMES = ['Parsing results...', 
+STAGE_NAMES = ['Parsing results...',
                'Getting competitor stats...',
                'Getting school stats...',             # N/A progress
                'Getting tournament stats...',         # N/A progress
-               'Parsing raw sections...', 
+               'Parsing raw sections...',
                'Attaching sections to entries...',
                'Creating sections by judge...',
                'Getting stats by judge...',
-               'Simulating head-to-heads...', 
+               'Simulating head-to-heads...',
                'Creating elo sections by room...',
-               'Running full Elo simulations...', 
+               'Running full Elo simulations...',
                'Creating the depth chart...',         # N/A progress
                ]
 
@@ -37,7 +37,7 @@ class StageHandle:
             if amount > 0:
                 self.credited += amount
                 self.parent.bar.update(amount)
-                
+
     def wrap(self, iterable, total=None):
         total = total or (len(iterable) if hasattr(iterable, '__len__') else None)
         if total:
@@ -86,7 +86,7 @@ class Stages:
         self.bar.n = OVERALL_TOTAL
         self.bar.refresh()
         self.bar.close()
-        
+
 
 def progress(iterable, total=None):
     """Wrap a loop's iterable in the active stage's bar.
@@ -99,7 +99,6 @@ def progress(iterable, total=None):
 def get_profiler_stats():
     # command prompt: python -m cProfile -o run_11_26_26.prof main.py
     profile_path = r"C:\Users\noahj\Desktop\Forensics\Code\foren-statistics\run_11_27_26.prof"
-    
     p = pstats.Stats(profile_path).sort_stats("cumulative")
     rows = []
     for (filename, line, func_name), (cc, nc, tt, ct, callers) in p.stats.items():
@@ -114,7 +113,5 @@ def get_profiler_stats():
             "cumtime": ct,
             "percall_cum": ct / cc if cc else 0,
         })
-    
     df = pd.DataFrame(rows).sort_values(by="cumtime", ascending=False)
-    
     df.to_excel("Profile Times.xlsx", index=False)

@@ -16,9 +16,9 @@ from reports.timing import progress
 std = Standardizer()
 
 
-def create_rd_column_list(df, tournament_name):
+def create_rd_column_list(df):
     rd_column_list, rd = [[],""]
-    for i, row in df.iterrows():
+    for _, row in df.iterrows():
         cell = row[0]
         if pd.notna(cell) and ' - ' in cell:
             # Round 1 - 9:00 AM
@@ -61,24 +61,23 @@ def parse_judge_column(df):
 
 def parse_to_section_by_judge():
     file_location = ROOT + r'\Manual\Sections (Raw Format).xlsx'
-    
     master_df_by_judge = pd.DataFrame()
-    for tournament_index, sheet in enumerate(progress(util.get_tournament_list())):
+    for _, sheet in enumerate(progress(util.get_tournament_list())):
         df = pd.read_excel(file_location, sheet_name=sheet, header=None)
         tournament_name = df[0][0]
-        
+
         df = util.drop_speechwire_rows(df)
         event_column_list = util.create_event_column_list(df, tournament_name)
-        rd_column_list = create_rd_column_list(df, tournament_name)
-        
+        rd_column_list = create_rd_column_list(df)
+
         df = set_column_names(df)
-            
+
         df['Tournament'] = sheet
         df["Event"] = event_column_list
         df["Round"] = rd_column_list
-        
+
         df = util.drop_unneeded_rows(df, tournament_name, mode='sections')
-  
+
         df[['Sect.']] = df[['Sect.']].ffill()  # fills all nans below with the last non-nan value
         df['Sect.'] = df['Sect.'].replace(
             {'FINAL':'Champs',
@@ -86,7 +85,6 @@ def parse_to_section_by_judge():
              'MERIT':'Merit',
              'CONSOLATION':'Consolation'},
             )
-        
         df = parse_judge_column(df)
 
         df = util.move_column(df, 'Round', 0)
@@ -109,7 +107,7 @@ def convert_to_section_by_room(df):
             for item in nan_counter:
                 try:
                     nan_counter[item] = sum(df.iloc[i+item].isna())
-                except IndexError: 
+                except IndexError:
                     pass
             #5 Judge round
             if all(nan_counter[i] >= 6 for i in [1, 2, 3, 4]):
@@ -125,7 +123,7 @@ def convert_to_section_by_room(df):
                 for column in ['J4','JC4','J5','JC5']:
                     data[column].append(np.nan)
             #2 judges in round (row with data followed by one nan row but the next is not)
-            elif nan_counter[1] >= 6: 
+            elif nan_counter[1] >= 6:
                 data['J2'].append(df['Judge'][i+1])
                 data['JC2'].append(df['JudgeCode'][i+1])
                 for column in ['J3','JC3','J4','JC4','J5','JC5']:
@@ -144,7 +142,7 @@ def convert_to_section_by_room(df):
         'JudgeCount','JudgeCode','JC2','JC3','JC4','JC5','Judge','J2','J3','J4','J5',
         'Sp1','Sp2','Sp3','Sp4','Sp5','Sp6','Sp7', 'Sp8']
     df_judge = df_judge.reindex(columns=column_order)
-    return df_judge 
+    return df_judge
 
 
 def standardize_judge_names(df):

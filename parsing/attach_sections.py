@@ -17,19 +17,19 @@ from reports.timing import progress
 
 def create_identifier_column(df):
     df['Code'] = df['Code'].astype(str)
-    df['IndexString'] = (df['Code'] + df['Tournament'] + df['Event'])
+    df['IndexString'] = df['Code'] + df['Tournament'] + df['Event']
     return df
 
 
 def create_sections_by_entry_sheet(df_results, df_sections):
     # from Claude; we'll see if this fixes the bottleneck?
-    OUT_COLS = ['Tournament', 'Event', 'Code', 'Round', 'Sect.', 'JudgeCount', 
+    OUT_COLS = ['Tournament', 'Event', 'Code', 'Round', 'Sect.', 'JudgeCount',
                 'Judge', 'J2', 'J3', 'J4', 'J5', 'RoundSize', 'SpkOrder',
                 'Sp1', 'Sp2', 'Sp3', 'Sp4', 'Sp5', 'Sp6', 'Sp7', 'Sp8']
-    
+
     STAT_COLS = ['Sect.', 'JudgeCount', 'Judge', 'J2', 'J3', 'J4', 'J5',
                  'Sp1', 'Sp2', 'Sp3', 'Sp4', 'Sp5', 'Sp6', 'Sp7', 'Sp8']
-    
+
     sec = df_sections.reset_index(drop=True)
     code_cols = list(sec.columns[11:])
 
@@ -74,12 +74,12 @@ def create_sections_by_entry_sheet(df_results, df_sections):
 
 #### Section Alignment
 def create_judge_round_data(df_results, df_sections):
-    data = util.create_container(['J1', 'J2', 'J3', 'J4', 'J5', 'J6', 
+    data = util.create_container(['J1', 'J2', 'J3', 'J4', 'J5', 'J6',
                                   'F1', 'F2', 'F3', 'F4', 'F5',
                                   'S1', 'S2', 'S3'])
     sections = util.create_container(ROUND_NAMES)
     sizes = util.create_container(ROUND_NAMES)
-    for i, row in progress(df_results.iterrows(), total=len(df_results)):      
+    for _, row in progress(df_results.iterrows(), total=len(df_results)):
         index_string = str(row['Code'])+row['Tournament']+row['Event']
         df_competitor = df_sections[df_sections['IndexString'] == index_string]
         if len(df_competitor) < 1:
@@ -129,16 +129,16 @@ def create_judge_round_data(df_results, df_sections):
                             data[column].append('')
                     else:
                         print(rd, row['Code'], row['Event'])
-            else:                
+            else:
                 if rd == '1':
                     # only add a blank once, hence why rd == 1. Every tournament has Rd1,
                     # but that is otherwise arbitrary
                     for column in ['J4','J5','J6']:
-                        data[column].append('')  
-            #### Mid-Tournament drops 
-            #(if they competed round 1 but nothing else; 
+                        data[column].append('')
+            #### Mid-Tournament drops
+            #(if they competed round 1 but nothing else;
             #code handles post-round 2 drops already)
-                if len(df_competitor) == 1 and rd=='1' and df_competitor['JudgeCount'].to_list()[0] == 1: #You need to have JudgeCount! 
+                if len(df_competitor) == 1 and rd=='1' and df_competitor['JudgeCount'].to_list()[0] == 1: #You need to have JudgeCount!
                     data['J2'].append('')
                 try:
                     j = df_competitor['Round'].astype(str).to_list().index(rd)
@@ -217,7 +217,7 @@ def update_columns(df_results, df):
                                    'J1','J2','J3','J4','J5','J6',
                                    'JF1','JF2','JF3','JF4','JF5','JS1','JS2','JS3']
     df.columns = columns
-    return df    
+    return df
 
 
 def to_entries(df_results, df_sections):

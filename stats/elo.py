@@ -35,7 +35,7 @@ def create_elo_sections_sheet(df_results, df_sections):
         + df_results['Event'].astype(str)
         + df_results['Code'].astype(str)
     )
-    
+
     results_indexed = df_results.set_index('Unique_ID')
     id_dict = results_indexed['Competitor'].to_dict()
 
@@ -49,18 +49,17 @@ def create_elo_sections_sheet(df_results, df_sections):
         df_sections[f'Sp{num}'] = sp_clean
         df_sections[f'ID{num}'] = df_sections['Tournament'] + df_sections['Event'] + sp_clean
         df_sections[f'Name{num}'] = df_sections[f'ID{num}'].map(id_dict)
-    
+
     rd = df_sections['Round'].astype(str)
     tourn = df_sections['Tournament']
     sect = df_sections['Sect.']
     j_count = df_sections['JudgeCount']
 
     is_nq = tourn.isin(['NQ_N', 'NQ_S', 'NQ_N DX', 'NQ_S DX'])
-    is_flighted = tourn.isin(['LSW', 'Millard South'])  
-    # !!! WHY DOES MY FLIGHTED TOURNAMENT CHECK NOT NEED OTHER FLIGHTED TOURNAMENTS? 
+    is_flighted = tourn.isin(['LSW', 'Millard South'])
+    # !!! WHY DOES MY FLIGHTED TOURNAMENT CHECK NOT NEED OTHER FLIGHTED TOURNAMENTS?
     # MILLARD SOUTH ISN'T FLIGHTED. THAT'S NOT WHAT FLIGHTED MEANS
         # it isn't "is flighted", it's "is two round but has three ranks", right?
-        # 
 
     # Vectorized assignment of which ballot column (P1, F1, S1, etc.) feeds A, B, and C
     conditions = [
@@ -106,30 +105,30 @@ def create_elo_sections_sheet(df_results, df_sections):
 def create_full_competitor_dict(df):
     elo_data = {e: {} for e in EVENT_LIST}
     for event_name, df_event in df.groupby('Event'):
-        for i, row in df_event.iterrows():
+        for _, row in df_event.iterrows():
             player_temp = Player(row['Competitor'], rating=BASE_RATING)
             elo_data[event_name].update({row['Competitor']:player_temp})
-    return elo_data    
+    return elo_data
 
 
 def initialize_elo():
     Elos = {}
     Elos['Elo'] = MultiElo(k_value=K_VALUE,
-                   d_value=D_VALUE, 
+                   d_value=D_VALUE,
                    score_function_base=EXP)
-    
-    Elos['StableElo'] = MultiElo(k_value=(K_VALUE*.75), 
-                         d_value=D_VALUE, 
+
+    Elos['StableElo'] = MultiElo(k_value=(K_VALUE*.75),
+                         d_value=D_VALUE,
                          score_function_base=EXP)
-    
+
     Elos['ChampsElo'] = MultiElo(k_value=K_VALUE/3,
                          d_value=D_VALUE,
                          score_function_base=EXP)
-    
+
     Elos['StableChampsElo'] = MultiElo(k_value=(K_VALUE*.75)/3,
                                d_value=D_VALUE,
                                score_function_base=EXP)
-    
+
     return Elos
 
 
@@ -140,7 +139,7 @@ def calculate_elo_scores(df, elo_data, Elos):
     # TL;DR - fix the ''s
     df = pd.read_excel(ROOT + r'\Sections by Room.xlsx')
     largest_section_size = len(df.filter(regex='Sp').columns)
-    for i, row in progress(df.iterrows(), total=len(df)):
+    for _, row in progress(df.iterrows(), total=len(df)):
         event_name, tournament_id = row['Event'], row['Tournament_ID']
         data = util.create_container(['Name', 'A', 'B', 'C'])
         for j in [f'{k+1}' for k in range(largest_section_size)]:
@@ -154,7 +153,7 @@ def calculate_elo_scores(df, elo_data, Elos):
                 for competitor_name in data['Name']:
                     Player = elo_data[event_name][competitor_name]
                     current_elo[competitor_name] = Player.rating
-                competitor_rank_order = [x for _, x in sorted(zip(ballot, data['Name']))]  
+                competitor_rank_order = [x for _, x in sorted(zip(ballot, data['Name']))]
                 # !!! make this zip into a util func (well, it is only used in elo.py.....)
                 ordered_elo = [x for _, x in sorted(zip(ballot, current_elo.values()))]
                 if row['Sect.'] == 'Champs':
@@ -172,7 +171,7 @@ def calculate_elo_scores(df, elo_data, Elos):
                         if selected_new_elo > Player.rating:
                             # Change Elo value ONLY if boosted by the round
                             Player.update_rating(selected_new_elo, date=tournament_id)
-                        else:  
+                        else:
                             # Otherwise, update_rating to increase the count but keep value
                             Player.update_rating(Player.rating, date=tournament_id)
                     else:
@@ -208,7 +207,7 @@ def expand_elo_stats(df_elo, df_competitors):
         data = df_stats[[column]].to_dict()[column]
         df_elo[column] = df_elo['ID'].map(data)
     df_elo.drop(['ID'],axis=1,inplace=True)
-    df_elo = df_elo[['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Up%', 
+    df_elo = df_elo[['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Up%',
                      'Break%', 'DepthPts', 'Class', 'District']]
     return df_elo
 
@@ -224,7 +223,7 @@ def calculate_winpct(prelims=False):
 
             df_percent = pd.read_excel(path, sheet_name='WinPct', index_col=0).astype(float)
             df_meetings = pd.read_excel(path, sheet_name='Meetings', index_col=0).astype(float)
-            
+
             total_meetings = df_meetings.sum(axis=1)
             weighted_wins = (df_percent * df_meetings).sum(axis=1)
             win_pct = (weighted_wins / total_meetings).fillna(0).round(2)
@@ -248,7 +247,7 @@ def add_winpct(df_elo):
     df_elo = df_elo.merge(df_winpct, on=['Event', 'Competitor'], how='left')
     df_elo = df_elo.merge(df_prelim_winpct, on=['Event', 'Competitor'], how='left')
     return df_elo
-    
+
 
 def create_elo_tiers(df):
     tiers = {"F":  517,          # 0-517
@@ -266,12 +265,12 @@ def create_elo_tiers(df):
              "A+": 1600,         # 1489-1600
              "S":  1742,         # 1601-1742
              "S+": float("inf"), # 1742+
-             } 
+             }
     df['Tier'] = pd.cut(                         # pd.cut converts continuous -> ordinal data
         df['ELO'],                               # continuous variable to cut into discrete bins
-        bins = [-float("inf"), *tiers.values()], # cutoff values with minimum -inf prepended           
+        bins = [-float("inf"), *tiers.values()], # cutoff values with minimum -inf prepended
         labels = list(tiers.keys()),             # tier names (letter grades)
-        right = True,                            # cutoff values are inclusive as a maximum; 
+        right = True,                            # cutoff values are inclusive as a maximum;
         include_lowest = True,                   # lowest boundary (0) is included in bottom
         )
     return df
@@ -281,11 +280,11 @@ def save_elo_formatting(df, most_recent_tournament=False):
     for column in ['ELO','Up%','Break%']:
         df[column] = round(df[column])
     for column in ['AvgRk','AvgChampsRk']:
-        df[column] = round(df[column],2)
+        df[column] = round(df[column], 2)
     df = create_elo_tiers(df)
     df = df[['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk',
              'Up%', 'Break%', 'Win%', 'Pre%', 'Class', 'District', 'Tier','DepthPts']]
-    
+
     if not most_recent_tournament:
         writer = pd.ExcelWriter(ROOT + r'\ELO.xlsx', engine='xlsxwriter')
     else:
@@ -303,9 +302,9 @@ def save_h2h_formatting(writer, df, event):
 
 def attach_h2h_data(writer):
     # Hi Noah. I'm choosing to store all dfs in this dictionary instead of replacing all
-    # master[event_name]'s to a simple `df` for the sake of debugging. 
+    # master[event_name]'s to a simple `df` for the sake of debugging.
     # You can access everything in `master` at once; `df` would store one frame at a time.
-    master = {}  
+    master = {}
     for subdir, dirs, files in os.walk(ROOT + r'\H2H\All Classes'):
         for file in files:
             event_name = file.replace('.xlsx','')
@@ -317,13 +316,13 @@ def attach_h2h_data(writer):
                 data[sheet].index = data[sheet].columns[1:]
             master[event_name] = (
                 data['WinPct'] + ' / ' +
-                data['Net'] + ' / ' + 
-                data['Meetings'] + ' / ' + 
+                data['Net'] + ' / ' +
+                data['Meetings'] + ' / ' +
                 data['Wins']
                 )
             master[event_name].drop([0], axis=1, inplace=True)
             master[event_name].replace('nan / 0 / 0 / 0', '-', inplace=True)
-            save_h2h_formatting(writer, master[event_name], event_name)  
+            save_h2h_formatting(writer, master[event_name], event_name)
     writer.close()
 
 

@@ -1,46 +1,39 @@
-import parsing.results
-import parsing.sections
-from parsing import attach_sections
-import stats.competitors
-import stats.schools
-import stats.tournaments
-import stats.judges
-import stats.h2h as h2h
-import stats.elo as elo
+from parsing import results, sections, attach_sections
+from stats import competitors, schools, tournaments, judges, h2h, elo
 import stats.depthchart as dpt
 from reports.timing import Stages, STAGE_NAMES
 
 
 def update_4n6():
     stages = Stages(STAGE_NAMES)
-    
+
     #### RESULTS
     with stages.stage('Parsing results...'):  # 1.52%
-        results_by_entry = parsing.results.parse_raw_results()
+        results_by_entry = results.parse_raw_results()
     with stages.stage('Getting competitor stats...'):  # 16.91%
-        stats_by_competitor = stats.competitors.create_stats_by_competitor(results_by_entry)
+        stats_by_competitor = competitors.create_stats_by_competitor(results_by_entry)
     with stages.stage('Getting school stats...'):  # 1.44%
-        stats.schools.create_stats_by_school(results_by_entry)
+        schools.create_stats_by_school(results_by_entry)
     with stages.stage('Getting tournament stats...'):  # 0.4%
-        stats.tournaments.create_stats_by_tournament(results_by_entry)
+        tournaments.create_stats_by_tournament(results_by_entry)
 
     #### PARSE SECTIONS
     with stages.stage('Parsing raw sections...'):  # 2.5%
-        sections_by_judge, sections_by_room = parsing.sections.parse_raw_sections()
+        sections_by_judge, sections_by_room = sections.parse_raw_sections()
     with stages.stage('Attaching sections to entries...'):  # 11.94%
         results_by_entry = attach_sections.to_entries(results_by_entry, sections_by_room)
 
     #### JUDGES (Rounds, Ballots, Error scores)
     with stages.stage('Creating sections by judge...'):  # 34.19%
-        sections_by_judge = stats.judges.create_sections_by_judge(results_by_entry,
+        sections_by_judge = judges.create_sections_by_judge(results_by_entry,
                                                                   sections_by_judge)
     with stages.stage('Getting stats by judge...'):  # 3.55%
-        stats.judges.create_stats_by_judge(sections_by_judge)
+        judges.create_stats_by_judge(sections_by_judge)
 
     #### H2Hs
     with stages.stage('Simulating head-to-heads...'):  # 39.33%
-        h2h.make_h2hs(results_by_entry) 
-    
+        h2h.make_h2hs(results_by_entry)
+
     #### ELO
     with stages.stage('Creating elo sections by room...'):  # 1.53%
         sections_by_room = elo.create_elo_sections_sheet(results_by_entry, sections_by_room)
@@ -49,7 +42,7 @@ def update_4n6():
 
     #### DEPTH CHART
     with stages.stage('Creating the depth chart...'):  # 0.67%
-        dpt.make_depth_chart(stats_by_competitor, df_elo) 
+        dpt.make_depth_chart(stats_by_competitor, df_elo)
     stages.save()
 
 

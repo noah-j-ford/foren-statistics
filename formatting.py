@@ -15,8 +15,8 @@ HEADER = {
 
 ROTATED_HEADER = {  # for h2h sheets
     "font_name": "Calibri",
-    "font_size": 8, 
-    "align": "center", 
+    "font_size": 8,
+    "align": "center",
     "rotation": 90,
     }
 
@@ -48,7 +48,7 @@ LAYOUTS = {
         }, "rotated_header": False},
     "elo_pred":     {"cols": {
         "A:A": 10.5, "B:JZ":3,
-        }, "rotated_header": True},   
+        }, "rotated_header": True},
 }
 
 

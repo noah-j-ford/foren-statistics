@@ -138,12 +138,12 @@ def get_expanded_stats(df):
     df['Competitor'] = df['Competitor'].str.title()  # !!! This kills Mc names!
     #Standardize Competitor Names  (including OIDs)
     df['Competitor'] = df['Competitor'].apply(std.standardize_name)
-    
+
     #Clean school names, Districts, Class
     df['Tm'] = df['Tm'].apply(std.standardize_school_name)
     df['Class'] = df['Tm'].map(std.classes)
     df['District'] = df['Tm'].map(std.districts)
-    
+
     df = (
         df
         .pipe(create_champs_placement_for_depthchart)
@@ -170,7 +170,7 @@ def get_expanded_stats(df):
 def get_competitor_stats_and_scores(df):
     #Drop single tournament stats
     df.drop(['Code', 'Tournament', 'EntrySize', 'Break', 'Bid', 'OppBeat', 'OppAvgRk', 'Semi_Sec',
-             'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3', 
+             'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'F1', 'F2', 'F3', 'F4', 'F5', 'S1', 'S2', 'S3',
              'Cume_P', 'Cume_F', 'Cume_S', 'Cume_ST', 'Cume_TOTAL', 
              'Recips_P', 'Recips_F', 'Recips_S', 'Recips_ST', 'Recips_TOTAL',
              'PrelimResult', 'FinalResult', 'SemiResult',
@@ -179,15 +179,14 @@ def get_competitor_stats_and_scores(df):
             axis=1, inplace=True)
     columns = df.columns.to_list()
     df_competitors = pd.DataFrame()
-    for (event_name, competitor_name), df_competitor in progress(df.groupby(['Event',
-                                                                             'Competitor'])):
+    for (_, _), df_competitor in progress(df.groupby(['Event', 'Competitor'])):
         df_competitor.sort_values(by=['INDEX'], inplace=True)
         df_temp = pd.DataFrame(df_competitor.iloc[0].values.reshape(1, len(
             df_competitor.columns)))
         df_competitors = pd.concat([df_competitors, df_temp], axis=0)
     df_competitors.columns = columns
     df_competitors.reset_index(drop=True, inplace=True)
-    
+
     df_competitors = util.calculate_depth_points(df_competitors)
     df_competitors['Depth Points'] = round(df_competitors['Depth Points'])
     df_competitors.rename({'Depth Points':'DepthPts'}, axis=1, inplace=True)
@@ -199,5 +198,5 @@ def create_stats_by_competitor(df):
     df = get_expanded_stats(df)
     save_results_by_entry(df)
     df = get_competitor_stats_and_scores(df)
-    df.to_excel(ROOT + r'\Stats by Competitor.xlsx', index=False) 
+    df.to_excel(ROOT + r'\Stats by Competitor.xlsx', index=False)
     return df

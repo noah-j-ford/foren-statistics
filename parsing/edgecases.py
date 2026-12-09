@@ -13,7 +13,7 @@ import utils as util
 def process_df_finals(df):
     df_finals = pd.DataFrame()
     df = util.drop_headers(df, 'Final round')
-    
+
     df.reset_index(drop=True, inplace=True)
     for event_name, df_event in df.groupby('Event'):
         #Drops Event header
@@ -23,7 +23,7 @@ def process_df_finals(df):
         columns = df_event.iloc[0,:].to_list()
         [columns[-3], columns[-2], columns[-1]] = ['Event', 'Tournament', 'Break']
         df_event.columns = columns
-        
+
         df_event = util.drop_headers(df_event, columns[0])  # drop table headers
         try:
             df_event.drop(['Judges'], axis=1, inplace=True)
@@ -35,13 +35,13 @@ def process_df_finals(df):
             df_event.columns = ['Code', 'Competitor', 'Team', 'F1', 'F2', 'F3', 'F4',
                                 'F5', 'Cume_TOTAL', 'Recips_TOTAL', 'Cume_F', 'Recips_F',
                                 'FinalResult', 'Event', 'Tournament', 'Break']
-        elif len(df_event.columns) == 14: #OID Champs at LSW 2026
+        elif len(df_event.columns) == 14:  #OID Champs at LSW 2026
             df_event.columns = ['Code', 'Competitor', 'Team', 'F1', 'F2','F3','F4','F5',
                                 'Cume_F','Recips_F','FinalResult',
                                 'Event','Tournament','Break']
             df_event['Cume_TOTAL'] = np.nan
             df_event['Recips_TOTAL'] = np.nan
-            
+
             df_event['temp'] = (
                 df_event['FinalResult'].fillna(0).astype(int).astype(str) + '_' +
                 df_event['Break'].fillna(0).astype(int).astype(str)
@@ -49,10 +49,10 @@ def process_df_finals(df):
 
             df_event['FinalResult'] = df_event['temp'].apply(correct_oid_finalresult)
             df_event.drop(['temp'],axis=1,inplace=True)
-            
-        elif len(df_event.columns) == 12: #OID Honors? I Presume?
+
+        elif len(df_event.columns) == 12:  #OID Honors? I Presume?
             df_event.columns = ['Code', 'Competitor', 'Team', 'F1', 'F2', 'F3',
-                                'Cume_F', 'Recips_F', 'FinalResult', 'Event', 
+                                'Cume_F', 'Recips_F', 'FinalResult', 'Event',
                                 'Tournament', 'Break']
             df_event['F4'] = np.nan
             df_event['F5'] = np.nan
@@ -69,13 +69,13 @@ def process_df_finals(df):
 
         else:
             print(f"Something is wrong with: {event_name}")
-            
+
         column_order = ['Code','Competitor', 'Team', 'F1', 'F2', 'F3', 'F4', 'F5',
-                        'Cume_TOTAL', 'Recips_TOTAL', 'Cume_F', 'Recips_F', 
+                        'Cume_TOTAL', 'Recips_TOTAL', 'Cume_F', 'Recips_F',
                         'FinalResult', 'Event', 'Tournament', 'Break']
         df_event = df_event.reindex(columns=column_order)
         df_finals = pd.concat([df_finals, df_event], axis=0)
-    
+
     df_finals = df_finals.apply(util.safe_to_numeric)
     df_finals.reset_index(drop=True, inplace=True)
     return df_finals
@@ -86,8 +86,8 @@ def create_semi_sections_column(df):
                                    #There's an initial header that will always add 1
                                    #on the first loop, so this is 64 instead of 65
     event_flag = 'DI'
-    
-    for i, row in df.iterrows():
+
+    for _, row in df.iterrows():
         cell = row[0]
         event = row['Event']
         if event != event_flag:
@@ -110,7 +110,7 @@ def process_df_semis(df):
 
     columns = df.iloc[0,:].to_list()
     columns[-4], columns[-3], columns[-2], columns[-1] = 'Event', 'Tournament', 'Break', 'Semi_Sec'
-    columns[3], columns[4], columns[5] = 'S1','S2','S3'
+    columns[3], columns[4], columns[5] = 'S1', 'S2', 'S3'
 
     df.columns = columns
     df = util.drop_headers(df, columns[0])  # drop table headers
@@ -119,7 +119,7 @@ def process_df_semis(df):
                'All':'Recips_ST',
                'Rank':'Cume_S',
                'Recips':'Recips_S',
-               'Place':'SemiResult'}, 
+               'Place':'SemiResult'},
               axis=1, inplace=True)
 
     df = df.apply(util.safe_to_numeric)
@@ -139,12 +139,12 @@ def create_finals_list(df):
         "Final":1, "Next-in Final":2, "Merit Final":3, "Consolation Final":4, "Semifinal":5,
         }
     finals_list, finals_name = [], ""
-    for i, row in df.iterrows():
+    for _, row in df.iterrows():
         cell = row[0]
         if cell.endswith(' round'):
             finals_name = cell.replace(' round','')
         finals_list.append(finals_name)
-    df['Break'] = finals_list 
+    df['Break'] = finals_list
     df['Break'] = df['Break'].map(break_codes)
     return df
 
@@ -155,7 +155,7 @@ def process_df_elim(df, sheet, tournament_name):
     event_column_list = util.create_event_column_list(df, tournament_name)
     df['Event'] = event_column_list
     df['Tournament'] = sheet
-    
+
     df = util.drop_headers(df, tournament_name)
     df = util.drop_nan_rows(df, 0)
 
@@ -178,14 +178,14 @@ def append_semi_and_finals_data(df, df_finals, df_semis):
     df_semis.index = df_semis['ID']
 
     data_finals = util.create_container(
-        ['F1', 'F2', 'F3', 'Cume_F', 'Recips_F', 'FinalResult', 'F4', 'F5', 'Cume_TOTAL', 
+        ['F1', 'F2', 'F3', 'Cume_F', 'Recips_F', 'FinalResult', 'F4', 'F5', 'Cume_TOTAL',
          'Recips_TOTAL']
         )
     data_semis = util.create_container(
         ['S1', 'S2', 'S3', 'Cume_S', 'Recips_S', 'Cume_ST', 'Recips_ST', 'Semi_Sec', 'Semi_Rd_Rk',
          'SemiResult']
         )
-    for i, row in df.iterrows():
+    for _, row in df.iterrows():
         ID = row['ID']
         for column, f_list in data_finals.items():
             if ID in df_finals['ID'].to_list():
@@ -254,7 +254,7 @@ def manually_fix_oids(df):
             'H102OID':
                  {'Finals':'4, 4, 4', 'Cume_F':12, 'Recips_F':0.75, 'FinalResult':'4 (X)'},
             'Z110OID':
-                 {'Finals':'1, 3, 1', 'Cume_F':5, 'Recips_F':2.33, 'FinalResult':'1 (Y)'}, 
+                 {'Finals':'1, 3, 1', 'Cume_F':5, 'Recips_F':2.33, 'FinalResult':'1 (Y)'},
             'J105OID':
                  {'Finals':'4, 1, 2', 'Cume_F':7, 'Recips_F':1.75, 'FinalResult':'2 (Y)'},
             'AK107OID':
@@ -285,11 +285,11 @@ def manually_fix_oids(df):
 
 def fix_lsw_duo_prelims(df):
     data = []
-    for i, row in df.iterrows():
+    for _, row in df.iterrows():
         event_name = row['Event']
         prelim_result = row['PrelimResult']
         if event_name == 'DUO':
-            if prelim_result > 24: #24 is the number of duet entries
+            if prelim_result > 24:  #24 is the number of duet entries
                 prelim_result = prelim_result-24
         data.append(prelim_result)
     df['PrelimResult'] = data
@@ -299,13 +299,13 @@ def fix_lsw_duo_prelims(df):
 def manually_update_nat_quals_info_semis(df):
     update_data = {
         'Moyo Ogun':  # name functions as speaker code
-            {'S1':2, 'S2':2, 'S3':2, 'Cume_S':6, 
+            {'S1':2, 'S2':2, 'S3':2, 'Cume_S':6,
              'Recips_ST':13, 'Semi_Sec':'B', 'Semi_Rd_Rk':2, 'SemiResult':1},
         'Anoushka Jacob':
-            {'S1':3, 'S2':1, 'S3':1, 'Cume_S':5, 
+            {'S1':3, 'S2':1, 'S3':1, 'Cume_S':5,
              'Recips_ST':13, 'Semi_Sec':'A', 'Semi_Rd_Rk':1, 'SemiResult':2},
         'Nya Curtis':
-            {'S1':1, 'S2':2, 'S3':2, 'Cume_S':5, 
+            {'S1':1, 'S2':2, 'S3':2, 'Cume_S':5,
              'Recips_ST':14, 'Semi_Sec':'A', 'Semi_Rd_Rk':2, 'SemiResult':3},
         'Meher Mahl':
             {'S1':4, 'S2':1, 'S3':1, 'Cume_S':8,

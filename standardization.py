@@ -3,10 +3,10 @@ Uses:
     - Standardization.xlsx
 """
 
-import pandas as pd
 import difflib
 import re
 from functools import lru_cache
+import pandas as pd
 from config import YEAR, NAME_CORRECTIONS_PATH
 
 # ======================================================================

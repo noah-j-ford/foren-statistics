@@ -1,5 +1,5 @@
-import pandas as pd
 from bisect import bisect_right
+import pandas as pd
 from standardization import Standardizer
 from config import YEAR, TOURNAMENTS, MOST_RECENT_TOURNAMENT, NO_JUDGE_SHEETS
 std = Standardizer()
@@ -79,7 +79,7 @@ def drop_unneeded_rows(df, tournament_name, mode):  # parse_results and parse_se
     df = drop_headers(df, first_table_header)  #"Code" results, "Sect." sections
     if mode == 'results':
         df = drop_nan_rows(df, 0)
-        # don't drop nan's in first column for sections because that would drop 2 finals judges 
+        # don't drop nan's in first column for sections because that would drop 2 finals judges
         # (first column has "FINAL"-nan-nan)
     df = drop_nan_rows(df, 1)
     df = drop_event_header(df)
@@ -107,11 +107,11 @@ def calculate_depth_points(df):
     cols = ['1s', '2s', '3s', '4s', '5s', '6s', 'AvgChampsPlacement', 'ChampsTotal', 'BreakTotal']
     df[cols] = df[cols].apply(pd.to_numeric, errors='coerce')
     df['Depth Points'] = (
-        df['1s']*6 + 
-        df['2s']*5 + 
+        df['1s']*6 +
+        df['2s']*5 +
         df['3s']*4 +
-        df['4s']*3 + 
-        df['5s']*2 + 
+        df['4s']*3 +
+        df['5s']*2 +
         df['6s']*1 +
         round((6-df['AvgChampsPlacement']+1)*df['ChampsTotal']).fillna(0) +  # Champs Points
         df['ChampsTotal']*2 +  # Champs Breaks

@@ -35,13 +35,13 @@ def clean_for_display(df):
         'Event': 'Event',
         'Competitor': 'Competitor',
         'Depth Points': 'Depth Points',
-        'Ballots': 'Rounds', 
+        'Ballots': 'Rounds',
         'Total Rank': 'Total Rank',  # ChampsTotal * (AvgChampsRk*3)
-        'AvgRk': 'Average Rank',                
+        'AvgRk': 'Average Rank',
         'ChampsTotal': 'Finals',
         'Total Champs Rank': 'Total Rank (F)',
         'AvgChampsPlacement': 'Average Rank (F)',
-        'TournamentTotal': 'Total Entries', 
+        'TournamentTotal': 'Total Entries',
         'Champs%': 'Break %',
     }
     return df[column_map.keys()].rename(columns=column_map)
