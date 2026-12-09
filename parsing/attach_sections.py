@@ -10,7 +10,8 @@ Creates:
 
 import pandas as pd
 import numpy as np
-from config import ROOT, ROUND_NAMES
+from config import ROOT, ROUND_NAMES, NAT_QUALS_SHEETS
+from config import SP_COLS, F_COLS, S_COLS, SC_COLS, SZ_COLS, J_COLS, JF_COLS, JS_COLS
 import utils as util
 from reports.timing import progress
 
@@ -22,21 +23,19 @@ def create_identifier_column(df):
 
 
 def create_sections_by_entry_sheet(df_results, df_sections):
-    # from Claude; we'll see if this fixes the bottleneck?
     OUT_COLS = ['Tournament', 'Event', 'Code', 'Round', 'Sect.', 'JudgeCount',
-                'Judge', 'J2', 'J3', 'J4', 'J5', 'RoundSize', 'SpkOrder',
-                'Sp1', 'Sp2', 'Sp3', 'Sp4', 'Sp5', 'Sp6', 'Sp7', 'Sp8']
+                'Judge', 'J2', 'J3', 'J4', 'J5', 'RoundSize', 'SpkOrder'] + SP_COLS
 
-    STAT_COLS = ['Sect.', 'JudgeCount', 'Judge', 'J2', 'J3', 'J4', 'J5',
-                 'Sp1', 'Sp2', 'Sp3', 'Sp4', 'Sp5', 'Sp6', 'Sp7', 'Sp8']
+    STAT_COLS = ['Sect.', 'JudgeCount', 'Judge', 'J2', 'J3', 'J4', 'J5'] + SP_COLS
 
     sec = df_sections.reset_index(drop=True)
-    code_cols = list(sec.columns[11:])
+    sp1_index = sec.columns.to_list().index('Sp1')
+    code_cols = list(sec.columns[sp1_index:])
 
     # one row per section with per-section fields
     core = sec[['Tournament', 'Event'] + STAT_COLS].copy()
     core['Round'] = sec['Round'].astype(str)
-    core['RoundSize'] = 7 - sec[code_cols].isna().sum(axis=1)
+    core['RoundSize'] = 8 - sec[code_cols].isna().sum(axis=1)  # 8 is max section size
     core['_sec_ord'] = np.arange(len(sec))
 
     # one row per (section, slot) holding a code; SpkOrder = slot position (1-based)
@@ -74,9 +73,7 @@ def create_sections_by_entry_sheet(df_results, df_sections):
 
 #### Section Alignment
 def create_judge_round_data(df_results, df_sections):
-    data = util.create_container(['J1', 'J2', 'J3', 'J4', 'J5', 'J6',
-                                  'F1', 'F2', 'F3', 'F4', 'F5',
-                                  'S1', 'S2', 'S3'])
+    data = util.create_container(J_COLS + F_COLS + S_COLS)
     sections = util.create_container(ROUND_NAMES)
     sizes = util.create_container(ROUND_NAMES)
     for _, row in progress(df_results.iterrows(), total=len(df_results)):
@@ -87,14 +84,17 @@ def create_judge_round_data(df_results, df_sections):
         for rd in ROUND_NAMES:
             # formerly get_sections_and_sizes
             try:
+                # get index of what round row to access in `j`
                 j = df_competitor['Round'].to_list().index(rd)
+                # get the section name for that round
                 sections[rd].append(df_competitor['Sect.'].to_list()[j])
+                # get the round size for that round
                 sizes[rd].append(df_competitor['RoundSize'].to_list()[j])
             except ValueError:
                 sections[rd].append('')
                 sizes[rd].append('')
             # !!! move get_sections_and_sizes back out, but inside the loop here
-            if row['Tournament'] in ['NQ_N','NQ_S', 'NQ_N DX', 'NQ_S DX']:
+            if row['Tournament'] in NAT_QUALS_SHEETS:
                 try:
                     j = df_competitor['Round'].to_list().index(rd)
                     judge_count = df_competitor['JudgeCount'].to_list()[j]
@@ -197,25 +197,22 @@ def create_judge_round_data(df_results, df_sections):
                             data[column].append('')
                     elif rd == '3' and sum(df_competitor['JudgeCount'].to_list()[0:2]) < 3:
                         data['J3'].append('')
-    df_judges = pd.DataFrame(data)
+    judges = pd.DataFrame(data)
     sections = pd.DataFrame(sections)
     sizes = pd.DataFrame(sizes)
-    return df_judges, sections, sizes
+    return judges, sections, sizes
 
 
 def append_section_data_to_results(df_results, df_sections):
-    df_section_names, df_section_sizes, df_judges = create_judge_round_data(df_results, df_sections)
-    df_add = pd.concat([df_section_names, df_section_sizes, df_judges], axis=1)
+    judges, sections, sizes = create_judge_round_data(df_results, df_sections)
+    df_add = pd.concat([judges, sections, sizes], axis=1)
     df = pd.concat([df_results, df_add], axis=1)
     return df
 
 
 def update_columns(df_results, df):
     columns = df_results.columns
-    columns = columns.to_list() + ['Sc1','Sc2','Sc3','ScF','ScS',
-                                   'Sz1','Sz2','Sz3','SzF','SzS',
-                                   'J1','J2','J3','J4','J5','J6',
-                                   'JF1','JF2','JF3','JF4','JF5','JS1','JS2','JS3']
+    columns = columns.to_list() + SC_COLS + SZ_COLS + J_COLS + JF_COLS + JS_COLS
     df.columns = columns
     return df
 
