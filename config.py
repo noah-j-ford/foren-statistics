@@ -87,11 +87,3 @@ H2H_SHEETS = ['WinPct', 'Net', 'Meetings', 'Wins']
 ELO_COLS = ['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Up%', 'Break%']
 DEPTH_COLS = ['Event', 'Competitor', 'Champs%', 'AvgRk', 'AvgChampsPlacement', 'TournamentTotal',
               'BreakTotal', 'ChampsTotal', 'Ballots'] + NS_COLS
-
-EDG_META = ['Code', 'Competitor', 'Team']
-EDG_FINALS = ['CumeF','RecipsF','FinalResult', 'Event','Tournament','Break']
-EDG_COLS = EDG_META + F_COLS + ['CumeT', 'RecipsT'] + EDG_FINALS
-EDG_COLS_B = EDG_META + F_COLS + EDG_FINALS
-EDG_COLS_C = EDG_META + F_COLS[:3] + EDG_FINALS
-EDG_FSTATS = F_COLS + ['CumeF', 'RecipsF', 'FinalResult', 'CumeT', 'RecipsT']
-EDG_SSTATS = S_COLS + ['CumeS', 'RecipsS', 'CumeST', 'RecipsST', 'SemiSec', 'SemiRdRk', 'SemiResult']

@@ -15,7 +15,7 @@ import re
 import warnings
 import pandas as pd
 import numpy as np
-import parsing.edgecases as edg
+from parsing import edgecases as edg
 from config import YEAR, ROOT, TOURNAMENTS
 import utils as util
 from reports.timing import progress
@@ -123,7 +123,7 @@ def flatten_raw_dataframe(df, sheet):
     df = util.drop_speechwire_rows(df)
     division_header = locate_division_header(df, tournament_name)
 
-    df, df_finals, df_semis = edg.check_for_elim_rounds(df, sheet, tournament_name)
+    df, df_finals, df_semis = edg.build_elim_dataframes(df, sheet, tournament_name)
 
     event_column_list = util.create_event_column_list(df, tournament_name)
     df.columns = df.iloc[2, :].to_list()
@@ -460,7 +460,7 @@ def canonicalize_flattened_dataframe(df, sheet):
     df = create_break_columns(df)
     df = add_prelim_result(df)
     if sheet == 'LSW':
-        df = edg.fix_lsw_duo_prelims(df)
+        df = edg.handle_lsw_duo_prelims(df)
     df = fix_finalresult(df)
     
     df = drop_irrelevant_columns(df)
@@ -475,7 +475,7 @@ def clean_canonical_dataframe(df):
     df.replace('W', np.nan, inplace=True)
     df = df.apply(util.safe_to_numeric)
     if YEAR == '25-26':
-        df = edg.manually_update_nat_quals_info_semis(df)
+        df = edg.handle_nat_quals_info_semis(df)
     return df
 
 
