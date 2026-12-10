@@ -108,7 +108,7 @@ def get_competitor_stats_by_event(df):
                 c['BreakTotal'] += 1
                 if row['Break'] == 1:
                     c['ChampsTotal'] += 1
-                    c['ChampsPlacementList'].append(row['Champs_Rd_Rk'])
+                    c['ChampsPlacementList'].append(row['ChampsRdRk'])
                     c = collect_ranks(c, row, final_cols, 'Finals')
             stat_rows.append(_summarize_competitor(c))
         df_stats = pd.DataFrame(stat_rows, index=df_event.index)
@@ -117,12 +117,11 @@ def get_competitor_stats_by_event(df):
 
 
 def create_champs_placement_for_depthchart(df):
-    df['Champs_Rd_Rk'] = df['Final_Rd_Rk'].where(df['Break'] == 1)
+    df['ChampsRdRk'] = df['FinalRdRk'].where(df['Break'] == 1)
     return df
 
 
 def save_results_by_entry(df):
-    # !!! Need to adjust column widths for F4, F5 (maybe?)
     with pd.ExcelWriter(ROOT + r'\Results by Entry.xlsx', engine='xlsxwriter') as writer:
         write_sheet(writer, df, 'Results', layout="results_by_entry", index=False)
 
@@ -154,15 +153,15 @@ def get_expanded_stats(df):
     )
 
     stat_order = [
-        'INDEX', 'Tournament', 'Event', 'Code', 'Tm', 'District', 'Class', 'Competitor', 'P1', 'P2', 
-        'P3', 'Cume_P', 'OppAvgRk', 'Recips_P', 'PrelimResult', 'F1', 'F2', 'F3', 'Cume_F', 
-        'Recips_F', 'Final_Rd_Rk', 'Champs_Rd_Rk', 'FinalResult', 'Break', 'Bid',
+        'INDEX', 'Tournament', 'Event', 'Code', 'Tm', 'District', 'Class', 'Competitor', 'P1', 'P2',
+        'P3', 'CumeP', 'OppAvgRk', 'RecipsP', 'PrelimResult', 'F1', 'F2', 'F3', 'CumeF', 
+        'RecipsF', 'FinalRdRk', 'ChampsRdRk', 'FinalResult', 'Break', 'Bid',
         'EntrySize', 'OppBeat', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Break%', 'Champs%',
         'Up%', '1%', '2%', '3%', '4%', '5%', '6%', '1s', '2s', '3s', '4s', '5s', '6s',
         'TournamentTotal', 'BreakTotal', 'ChampsTotal',
         'AvgChampsPlacement', 'Bids', 'P4', 'P5', 'P6',
-        'F4', 'F5', 'S1', 'S2', 'S3', 'Cume_S', 'Recips_S', 'Semi_Rd_Rk', 'Cume_ST', 'Recips_ST',
-        'SemiResult', 'Semi_Sec', 'Cume_TOTAL', 'Recips_TOTAL',
+        'F4', 'F5', 'S1', 'S2', 'S3', 'CumeS', 'RecipsS', 'SemiRdRk', 'CumeST', 'RecipsST',
+        'SemiResult', 'SemiSec', 'CumeT', 'RecipsT',
         ]
     return df.reindex(columns=stat_order)
 
@@ -170,12 +169,12 @@ def get_expanded_stats(df):
 def get_competitor_stats_and_scores(df):
     #Drop single tournament stats
     df.drop(
-        ['Code', 'Tournament', 'EntrySize', 'Break', 'Bid', 'OppBeat', 'OppAvgRk', 'Semi_Sec'] +
+        ['Code', 'Tournament', 'EntrySize', 'Break', 'Bid', 'OppBeat', 'OppAvgRk', 'SemiSec'] +
         RK_COLS +
-        ['Cume_P', 'Cume_F', 'Cume_S', 'Cume_ST', 'Cume_TOTAL', 
-         'Recips_P', 'Recips_F', 'Recips_S', 'Recips_ST', 'Recips_TOTAL',
+        ['CumeP', 'CumeF', 'CumeS', 'CumeST', 'CumeT',
+         'RecipsP', 'RecipsF', 'RecipsS', 'RecipsST', 'RecipsT',
          'PrelimResult', 'FinalResult', 'SemiResult',
-         'Final_Rd_Rk', 'Champs_Rd_Rk', 'Semi_Rd_Rk',
+         'FinalRdRk', 'ChampsRdRk', 'SemiRdRk',
          ],
             axis=1, inplace=True)
     columns = df.columns.to_list()

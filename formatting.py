@@ -21,7 +21,7 @@ ROTATED_HEADER = {  # for h2h sheets
     }
 
 LAYOUTS = {
-    "results_by_entry": {"cols": {
+    "results_by_entry": {"cols": {  # !!! Need to adjust column widths for F4, F5 (maybe?)
         'A:B':4, 'C:C':3, 'D:F':4, 'G:G':3, 'H:H':12, 'I:K':1, 'L:N':3,'O:O':8, 'P:R':1, 'S:V':3,
         'W:W':8, 'X:BD':3, 'BE:BU':1, 'BV:BW':2,
         }, "rotated_header": False},

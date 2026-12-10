@@ -180,10 +180,9 @@ def push_div_column_for_group_events_secondary(df):
 
 
 def add_blank_columns(df):
-    for column in (['Division', 'Opps.', 'Opp. Avg', 'S1', 'S2', 'S3', 'Cume_S',
-                   'Recips_S', 'Cume_ST','Recips_ST','Semi_Sec','Semi_Rd_Rk',
-                   'SemiResult', 'Cume_TOTAL', 'Recips_TOTAL', 'P4', 'P5', 'P6']):
-                   # 'Finals', 'Finals.1']):
+    for column in (['Division', 'Opps.', 'Opp. Avg', 'S1', 'S2', 'S3', 'CumeS',
+                   'RecipsS', 'CumeST','RecipsST','SemiSec','SemiRdRk',
+                   'SemiResult', 'CumeT', 'RecipsT', 'P4', 'P5', 'P6']):
         if column in df.columns.to_list():
             if column == 'Division':
                 df = push_div_column_for_group_events_secondary(df)
@@ -268,7 +267,7 @@ def define_prelim_rank_columns(df):
 def drop_irrelevant_columns(df):
     for column in ['Spkr.', 'Spkr..1', 'Prelim', 'Prelim.1', 'Prelim.2', 'PrelimsC', 'Finals.1',
                    '1s', '2s', '3s', '1s.1', '2s.1', '3s.1', 'Playoff',  'Drop B/W',
-                   'Opp. Avg', 'Opp. Avg..1', 'Opps..1', ]:
+                   'Opp. Avg', 'Opp. Avg..1', 'Opps..1']:
         try:
             df.drop([column],axis=1,inplace=True)
         except KeyError:
@@ -277,12 +276,12 @@ def drop_irrelevant_columns(df):
 
 
 def move_columns(df):
-    column_dict = {'Div':5, 'P1':6, 'P2':7, 'P3':8, 'Cume_P':9, 'Recips_P':10,
-            'PrelimResult':11, 'F1':12, 'F2':13, 'F3':14, 'Cume_F':15, 'Recips_F':16,
-            'Final_Rd_Rk':17, 'FinalResult':18, 'Break':19, 'OppAvgRk':20, 'OppBeat':21,
+    column_dict = {'Div':5, 'P1':6, 'P2':7, 'P3':8, 'CumeP':9, 'RecipsP':10,
+            'PrelimResult':11, 'F1':12, 'F2':13, 'F3':14, 'CumeF':15, 'RecipsF':16,
+            'FinalRdRk':17, 'FinalResult':18, 'Break':19, 'OppAvgRk':20, 'OppBeat':21,
             'F4':22, 'F5':23, 'S1':24, 'S2':25, 'S3':26,
-            'Cume_S':27, 'Recips_S':28, 'Cume_ST':29, 'Recips_ST':30, 'Semi_Sec':31,
-            'Semi_Rd_Rk':32, 'SemiResult':33, 'Cume_TOTAL':34, 'Recips_TOTAL':35,
+            'CumeS':27, 'RecipsS':28, 'CumeST':29, 'RecipsST':30, 'SemiSec':31,
+            'SemiRdRk':32, 'SemiResult':33, 'CumeT':34, 'RecipsT':35,
             'P4':36, 'P5':37, 'P6':38,
             }
     for column, index in column_dict.items():
@@ -295,9 +294,9 @@ def rename_columns(df):
     df.rename({'Team':'Tm','Division':'Div',#'Recips':'Recips_P',
                'Opp. Avg.':'OppAvgRk','Opps.':'OppBeat'},axis=1,inplace=True)
     if 'All ranks' in df.columns.to_list():
-        df.rename({'All ranks':'Cume_P','Rank':'Cume_F'},axis=1,inplace=True)
+        df.rename({'All ranks':'CumeP','Rank':'CumeF'},axis=1,inplace=True)
     else:
-        df.rename({'Rank':'Cume_P','Rank.1':'Cume_F'},axis=1,inplace=True)
+        df.rename({'Rank':'CumeP','Rank.1':'CumeF'},axis=1,inplace=True)
     return df
 
 
@@ -333,35 +332,35 @@ def calculate_recips_for_rounds(df, rd, rank_cols, output_col, rename_from=None)
     df.rename({recips_col_name: f'Recips_{rd}'}, axis=1, inplace=True)
     for rk in ['1','2','3']:
         df[f'{rd}R{rk}'] = df[f'{rd}{rk}'].apply(calculate_recips)
-    df['Recips_{rd}'] = df['{rd}R1'] + df['{rd}R2'] + df['{rd}R3']
-    df['Recips_{rd}'] = round(df['Recips_{rd}'], 2)
+    df[f'Recips{rd}'] = df['{rd}R1'] + df[f'{rd}R2'] + df[f'{rd}R3']
+    df[f'Recips{rd}'] = round(df[f'Recips{rd}'], 2)
     df.drop(['{rd}R1','{rd}R2','{rd}R3'], axis=1, inplace=True)
     return df
     pass #!!!
 
 
 def calculate_prelims_recips(df):
-    df.rename({'Recips':'Recips_P'},axis=1,inplace=True)
+    df.rename({'Recips':'RecipsP'},axis=1,inplace=True)  # TODO
     for rk in ['1','2','3']:
         df[f'PR{rk}'] = df[f'P{rk}'].apply(calculate_recips)
-    df['Recips_P'] = df['PR1'] + df['PR2'] + df['PR3']
-    df['Recips_P'] = round(df['Recips_P'], 2)
+    df['RecipsP'] = df['PR1'] + df['PR2'] + df['PR3']
+    df['RecipsP'] = round(df['RecipsP'], 2)
     df.drop(['PR1','PR2','PR3'], axis=1, inplace=True)
     return df
 
 
 def calculate_finals_recips(df):
-    df.rename({'Recips.1':'Recips_F'},axis=1,inplace=True)
+    df.rename({'Recips.1':'RecipsF'},axis=1,inplace=True)  # TODO
     for rk in ['1','2','3','4','5']:
         df[f'FR{rk}'] = df[f'F{rk}'].apply(calculate_recips)
-    df['Recips_F'] = df['FR1'] + df['FR2'] + df['FR3'] + df['FR4'] + df['FR5']
-    df['Recips_F'] = round(df['Recips_F'], 2)
+    df['RecipsF'] = df['FR1'] + df['FR2'] + df['FR3'] + df['FR4'] + df['FR5']
+    df['RecipsF'] = round(df['RecipsF'], 2)
     df.drop(['FR1','FR2','FR3','FR4','FR5'], axis=1, inplace=True)
     return df
 
 
 def evaluate_break_type(x):
-    """Returns final_rd_rk, final_result, and break_type"""
+    """Returns FinalRdRk, FinalResult, and Break type"""
     try:
         final_rd_rk = int(x)
         return final_rd_rk, final_rd_rk, 1  #1=Champs
@@ -380,11 +379,7 @@ def evaluate_break_type(x):
 
 def create_break_columns(df):
     df['Finals.1'] = df['Finals.1'].apply(evaluate_break_type)
-    # df['Final_Rd_Rk', 'FinalResult', 'Break'] = (
-    #     )
-    # df['Final_Rd_Rk'], df['FinalResult'], df['Break'] = (
-    #     )
-    df['Final_Rd_Rk'] = (
+    df['FinalRdRk'] = (  # TODO
         df['Finals.1']
         .apply(lambda x: x[0])
         .astype(int, errors='ignore')
@@ -488,6 +483,8 @@ def parse_raw_results():
     file_location = ROOT + r'\Manual\Results (Raw Format).xlsx'
     data = {}
     for sheet in progress(util.get_tournament_list()):
+        if sheet == 'LSW':
+            pass
         temp = pd.read_excel(file_location, sheet_name=sheet, header=None)
         temp = flatten_raw_dataframe(temp, sheet)
         temp = canonicalize_flattened_dataframe(temp, sheet)

@@ -10,7 +10,7 @@ Creates:
 import warnings
 import pandas as pd
 from standardization import Standardizer
-from config import ROOT, YEAR, DEPTH_CHART_COLS
+from config import ROOT, YEAR, DEPTH_COLS
 import utils as util
 from formatting import write_sheet
 from reports.timing import progress
@@ -66,7 +66,7 @@ def save_depthchart(df, only_mn=True):
 def make_depth_chart(df, df_elo, only_mn=True):
     if only_mn:
         df = df[df['Tm'] == 'MN']
-    df = df[DEPTH_CHART_COLS]
+    df = df[DEPTH_COLS]
     df['Total Rank'] = round(df['AvgRk'] * df['Ballots'])
     df['Total Champs Rank'] = round(df['ChampsTotal'] * df['AvgChampsPlacement'])
     df = (

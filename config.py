@@ -1,11 +1,22 @@
+# Base pipeline settings
 YEAR = '25-26'
 MOST_RECENT_TOURNAMENT = 'A4'
+NO_OID_FLAG = False
+SAVE_H2H_PRELIM_SHEETS = True
 
+# Paths
 BASE_DIR = r"C:\Users\noahj\Desktop\Forensics"
 ROOT = BASE_DIR + rf"\{YEAR}"
 NAME_CORRECTIONS_PATH = BASE_DIR + r"\Code\Standardization.xlsx"
 TIMINGS_PATH = BASE_DIR + r"\Code\foren-statistics\reports\timings.json"
 
+# Elo settings
+K_VALUE = 100
+D_VALUE = 500
+EXP = 1
+BASE_RATING = 1000
+
+# Tournament info
 TOURNAMENTS = {
     '26-27': {
         'PLVS':1, 'OBVH':2, 'MS':3, 'Pius X':4, 'Norris':5, 'LH':6, 'PLVH':7, 'LSE':8,
@@ -44,23 +55,15 @@ TOURNAMENTS = {
     },
 }
 
-EVENT_LIST = ['DI', 'DUO', 'ENT', 'EXT', 'HI', 'IMP', 'INF', 'OID', 'OO', 'POE', 'POI']
-ROUND_NAMES = ['1', '2', '3', 'Final', 'Semifinal']  # only used by stats_sections...
-
 NO_JUDGE_SHEETS = ["SFL", "NQ_N", "NQ_N DX", "NQ_S", "NQ_S DX", "A3", "A4"]
 NE_NORTH_SCHOOLS = ['MN', 'LSW', 'MW', 'Norf', 'Fre', 'OBVH', 'Scotus', 'Marian', 'Benn', 'MS']
 NAT_QUALS_SHEETS = ['NQ_N', 'NQ_N DX', 'NQ_S', 'NQ_S DX']
 NON_NIETOC_TOURNAMENTS = ['GE', 'EHS']
+
+# Program constants
+EVENT_LIST = ['DI', 'DUO', 'ENT', 'EXT', 'HI', 'IMP', 'INF', 'OID', 'OO', 'POE', 'POI']
+ROUND_NAMES = ['1', '2', '3', 'Final', 'Semifinal']
 NIETOC_EVENTS = ['DI', 'DUO', 'EXT', 'HI', 'INF', 'OO', 'POI', 'IX', 'DX', 'USX']
-
-# Elo settings
-K_VALUE = 100
-D_VALUE = 500
-EXP = 1
-BASE_RATING = 1000
-
-NO_OID_FLAG = False
-SAVE_H2H_PRELIM_SHEETS = True
 
 # Columns
 P_COLS = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']
@@ -78,10 +81,17 @@ SP_COLS = ['Sp1', 'Sp2', 'Sp3', 'Sp4', 'Sp5', 'Sp6', 'Sp7', 'Sp8']
 SC_COLS = ['Sc1', 'Sc2', 'Sc3', 'ScF', 'ScS']
 SZ_COLS = ['Sz1', 'Sz2', 'Sz3', 'SzF', 'SzS']
 
-JUDGE_COLS = ['Competitor', 'Cume_P', 'Cume_F', 'PrelimResult', 'FinalResult'] + RK_COLS
+JUDGE_COLS = ['Competitor', 'CumeP', 'CumeF', 'PrelimResult', 'FinalResult'] + RK_COLS
 H2H_COLS = ['Competitor', 'Tournament', 'Event', 'Code'] + P_COLS[:3] + F_COLS + S_COLS + SC_COLS
 H2H_SHEETS = ['WinPct', 'Net', 'Meetings', 'Wins']
 ELO_COLS = ['Event', 'Competitor', 'Tm', 'ELO', 'Ballots', 'AvgRk', 'AvgChampsRk', 'Up%', 'Break%']
-DEPTH_CHART_COLS = [
-    'Event', 'Competitor', 'Champs%', 'AvgRk', 'AvgChampsPlacement', 'TournamentTotal',
-    'BreakTotal', 'ChampsTotal', 'Ballots'] + NS_COLS
+DEPTH_COLS = ['Event', 'Competitor', 'Champs%', 'AvgRk', 'AvgChampsPlacement', 'TournamentTotal',
+              'BreakTotal', 'ChampsTotal', 'Ballots'] + NS_COLS
+
+EDG_META = ['Code', 'Competitor', 'Team']
+EDG_FINALS = ['CumeF','RecipsF','FinalResult', 'Event','Tournament','Break']
+EDG_COLS = EDG_META + F_COLS + ['CumeT', 'RecipsT'] + EDG_FINALS
+EDG_COLS_B = EDG_META + F_COLS + EDG_FINALS
+EDG_COLS_C = EDG_META + F_COLS[:3] + EDG_FINALS
+EDG_FSTATS = F_COLS + ['CumeF', 'RecipsF', 'FinalResult', 'CumeT', 'RecipsT']
+EDG_SSTATS = S_COLS + ['CumeS', 'RecipsS', 'CumeST', 'RecipsST', 'SemiSec', 'SemiRdRk', 'SemiResult']

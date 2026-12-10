@@ -18,19 +18,19 @@ from reports.timing import progress
 
 def create_identifier_column(df):
     df['Code'] = df['Code'].astype(str)
-    df['IndexString'] = df['Code'] + df['Tournament'] + df['Event']
+    df['ID'] = df['Code'] + df['Tournament'] + df['Event']
     return df
 
 
 def create_sections_by_entry_sheet(df_results, df_sections):
     OUT_COLS = (
         ['Tournament', 'Event', 'Code', 'Round', 'Sect.', 'JudgeCount'] 
-        + J_COLS 
+        + J_COLS[:-1]
         + ['RoundSize', 'SpkOrder'] 
         + SP_COLS
     )
 
-    STAT_COLS = ['Sect.', 'JudgeCount'] + J_COLS + SP_COLS
+    STAT_COLS = ['Sect.', 'JudgeCount'] + J_COLS[:-1] + SP_COLS
 
     sec = df_sections.reset_index(drop=True)
     sp1_index = sec.columns.to_list().index('Sp1')
@@ -82,7 +82,7 @@ def create_judge_round_data(df_results, df_sections):
     sizes = util.create_container(ROUND_NAMES)
     for _, row in progress(df_results.iterrows(), total=len(df_results)):
         index_string = str(row['Code'])+row['Tournament']+row['Event']
-        df_competitor = df_sections[df_sections['IndexString'] == index_string]
+        df_competitor = df_sections[df_sections['ID'] == index_string]
         if len(df_competitor) < 1:
             print(index_string)
         for rd in ROUND_NAMES:

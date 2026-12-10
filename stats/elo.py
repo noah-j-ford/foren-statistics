@@ -27,18 +27,18 @@ from reports.timing import progress
 
 
 def map_tournament_order_onto_spreadsheet(df):
-    df['Tournament_ID'] = df['Tournament'].map(TOURNAMENTS[YEAR])
-    return df.sort_values(by=['Tournament_ID', 'Event', 'Round', 'Sect.'], ignore_index=True)
+    df['TournamentID'] = df['Tournament'].map(TOURNAMENTS[YEAR])
+    return df.sort_values(by=['TournamentID', 'Event', 'Round', 'Sect.'], ignore_index=True)
 
 
 def create_elo_sections_sheet(df_results, df_sections):
-    df_results['Unique_ID'] = (
+    df_results['UniqueID'] = (
         df_results['Tournament'].astype(str)
         + df_results['Event'].astype(str)
         + df_results['Code'].astype(str)
     )
 
-    results_indexed = df_results.set_index('Unique_ID')
+    results_indexed = df_results.set_index('UniqueID')
     id_dict = results_indexed['Competitor'].to_dict()
 
     data = results_indexed[RK_COLS].to_dict()
@@ -141,7 +141,7 @@ def calculate_elo_scores(df, elo_data, Elos):
     df = pd.read_excel(ROOT + r'\Sections by Room.xlsx')
     largest_section_size = len(df.filter(regex='Sp').columns)
     for _, row in progress(df.iterrows(), total=len(df)):
-        event_name, tournament_id = row['Event'], row['Tournament_ID']
+        event_name, tournament_id = row['Event'], row['TournamentID']
         data = util.create_container(['Name', 'A', 'B', 'C'])
         for j in [f'{k+1}' for k in range(largest_section_size)]:
             for column in ['Name','A','B','C']:

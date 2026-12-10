@@ -57,7 +57,7 @@ def map_reference_dict(df, data):
         event_data = data[tournament_name][event_name]
         for stat in JUDGE_COLS:
             for num in sp_nums:
-                df_event[f"{stat}_{num}"] = df_event[f"Sp{num}"].map(event_data[stat])
+                df_event[f"{stat}{num}"] = df_event[f"Sp{num}"].map(event_data[stat])
         frames.append(df_event)
     return pd.concat(frames, axis=0)
 
@@ -104,18 +104,18 @@ def determine_ranks_list(df, row, i):
             prefix = 'F1'
         else:
             return None
-    return df.filter(regex=f'^{prefix}_').iloc[i, :8]
+    return df.filter(regex=f'^{prefix}').iloc[i, :8]
 
 
 def clean_judge_expanded(df):
     largest_section_size = len(df.filter(regex='Sp').columns)
     for i in [f'{j+1}' for j in range(largest_section_size)]:
-        df[f'Rk_{i}'] = np.nan
+        df[f'Rk{i}'] = np.nan
     df.reset_index(drop=True, inplace=True)
     for i, row in progress(df.iterrows(), total=len(df)):
         ranks = determine_ranks_list(df, row, i)
         for j, rank in enumerate(ranks):
-            df.at[i, f'Rk_{j+1}'] = rank
+            df.at[i, f'Rk{j+1}'] = rank
     return df
 
 
@@ -144,9 +144,9 @@ def calculate_accuracy_score(judge_ranks, consensus, exp=1):
 def evaluate_judges(df):
     judge_scores = util.create_container(['Score', 'Squared'])
     # regex once; slice on each iteration
-    rk_df = df.filter(regex='Rk_').iloc[:, :8]                 # ['Rk_1',(...), 'Rk_7']
-    prelim_df = df.filter(regex='PrelimResult_').iloc[:, :8]
-    cume_df = df.filter(regex='Cume_F_').iloc[:, :8]  # !!! util filter_section?
+    rk_df = df.filter(regex='Rk').iloc[:, :8]                 # ['Rk_1',(...), 'Rk_7']
+    prelim_df = df.filter(regex='PrelimResult').iloc[:, :8]
+    cume_df = df.filter(regex='CumeF').iloc[:, :8]  # !!! util filter_section?
     for i, row in df.iterrows():
         judge_ranks = rk_df.iloc[i]
         if row['Round'] != 'Final':
@@ -174,7 +174,7 @@ def create_sections_by_judge(results_by_entry, sections_by_judge):
 
 
 def count_ballots(df):
-    rk_df = df.filter(regex='Rk_').iloc[:, :8]
+    rk_df = df.filter(regex='Rk').iloc[:, :8]
     count = rk_df.notna().values.sum()
     return int(count)
 
@@ -229,7 +229,7 @@ def combine_ballots_and_error(df_ballots, df_judges):
     # left merge starting from df_judges naturally drops any novice-only judges in df_ballots
     return (
         df_judges
-        .rename(columns={'Ballots': 'Ballots_Varsity'})
+        .rename(columns={'Ballots': 'BallotsVarsity'})
         .merge(df_ballots, on='Judge', how='left')  # how='left' starts at df_judges
         .sort_values('Judge', ignore_index=True)  # ignore_index resets index
     )
@@ -255,7 +255,7 @@ def get_judge_percentile_scores(df):
 
 
 def save_judge_formatting(df):
-    df.drop(['Char', 'Ballots_Varsity'], axis=1, inplace=True)  # might revive later
+    df.drop(['Char', 'BallotsVarsity'], axis=1, inplace=True)  # might revive later
     df = df.reindex(columns=['Judge', 'Team', 'Rounds', 'Ballots', 'Avg Char', 'Score', 'Squared'])
     df = df.sort_values(['Rounds', 'Ballots'], ascending=[False, False]).reset_index(drop=True)
     df.rename({'Team':'Tm', 'Rounds':'Rds'}, axis=1, inplace=True)
