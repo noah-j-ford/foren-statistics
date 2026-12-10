@@ -109,7 +109,7 @@ def process_data(df):
 
     df = process_grouped_df(df_bids)
     df.sort_values(['Tm','Event','Bids'], ascending=[True, True, False], inplace=True)
-    df.to_excel(ROOT + r'Bids (All).xlsx', index=False)
+    df.to_excel(ROOT + r'\Bids (All).xlsx', index=False)
 
 
 def scrape_nietoc_bids():
