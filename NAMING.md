@@ -4,12 +4,12 @@ All function names begin with a verb, and that verb carries significance.
 
 They're grouped into 7 major categories. 3-5 take and return dfs, so they can be `.pipe()`d.
 
-## [1] Flow (who calls whom)
+## [1] Orchestration
 
 - `run_`: top-level driver ony. Runs many stages and has no single output.
 - `build_`: a public stage function that produces one named artifact, typically a DataFrame for main.py, returns it, and usually saves it.
 
-## [2] I/O (touches something outside Python)
+## [2] I/O
 
 - `save_`: produces a file on disk
 - `write_`: puts content into an already-open writer or sheet without creating the file
@@ -42,7 +42,7 @@ Takes DataFrame, returns DataFrame
 - `split_`: divides one column into several
 - `combine_`: combines several columns into one
 
-## [5] Derivation (creates information that wasn't there)
+## [5] Computation (creates information that wasn't there)
 
 Takes DataFrame, returns Series
 
@@ -52,13 +52,13 @@ Takes DataFrame, returns Series
 - `classify_`: turns a value into a label, often as a category or flag (tiers, break types, bid levels)
     - If a *category* or *yes/no flag* decided by a rule was computed for the column, use `classify_`.
 
-## [6] Queries (no mutation, no heavy work)
+## [6] Queries
 
 - `get_`: cheaply returns something that already exists; does not compute stats
 - `find_`: searches for a position or an item
 - `is_` / `has_`: boolean predicates
 
-## [7] State objects (in-place mutation of dicts or objects, not DataFrames)
+## [7] Mutation
 
 Take object and mutates in-place, return None or the object
 
