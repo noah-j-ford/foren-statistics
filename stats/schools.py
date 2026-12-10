@@ -12,8 +12,10 @@ from config import ROOT, EVENT_LIST
 from formatting import write_sheet
 from reports.timing import progress
 
+_EVENTS = EVENT_LIST + ['Group', 'PA', 'Interp']
 
-def get_event_group_stats(data, school_name):
+
+def _calculate_event_group_stats(data, school_name):
     data[school_name]['LP'] = (
         data[school_name]['EXT'] +
         data[school_name]['IMP']
@@ -39,16 +41,15 @@ def get_event_group_stats(data, school_name):
     return data
 
 
-def _pooled_ranks(frame, cols):  #CLAUDE
+def _pooled_ranks(frame, cols):
     """Flatten the rank columns into one float array with NaNs dropped."""
-    ranks = frame[cols].to_numpy(dtype=float).ravel()  # dtype=float fixes the object-dtype issue
+    ranks = frame[cols].to_numpy(dtype=float).ravel()
     return ranks[~np.isnan(ranks)]
 
 
-def get_school_stats(df, champs=False):  #CLAUDE
-    EVENTS = EVENT_LIST + ['Group', 'PA', 'Interp']
+def _calculate_school_stats(df, champs=False):
     if champs:
-        df = df[df['Break'] == 1]   # filter BEFORE grouping
+        df = df[df['Break'] == 1]  # filter BEFORE grouping
         rank_cols = ['F1', 'F2', 'F3', 'F4', 'F5']
     else:
         rank_cols = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']
@@ -61,7 +62,7 @@ def get_school_stats(df, champs=False):  #CLAUDE
             row['Size'] = len(df_school)
         row['AvgRk'] = 7
         row['SDRk'] = 0
-        row.update({event: 7 for event in EVENTS})
+        row.update({event: 7 for event in _EVENTS})
 
         ranks = _pooled_ranks(df_school, rank_cols)
         if len(ranks) > 0:
@@ -72,13 +73,13 @@ def get_school_stats(df, champs=False):  #CLAUDE
             if len(ranks) > 0:
                 row[event_name] = round(np.mean(ranks), 4)
         data[school_name] = row
-        data = get_event_group_stats(data, school_name)
+        data = _calculate_event_group_stats(data, school_name)
     df_schools = pd.DataFrame(data).transpose().reset_index()
     df_schools.rename({'index': 'Team'}, axis=1, inplace=True)
     return df_schools
 
 
-def save_stats_by_school(df_schools, df_schools_champs):
+def _save_stats_by_school(df_schools, df_schools_champs):
     df_schools = util.add_header_row(df_schools)
     df_schools_champs = util.add_header_row(df_schools_champs)
     with pd.ExcelWriter(ROOT + r'\Code\Stats by School.xlsx', engine='xlsxwriter') as writer:
@@ -86,7 +87,7 @@ def save_stats_by_school(df_schools, df_schools_champs):
         write_sheet(writer, df_schools_champs, "Champs", "school_stats", index=False, header=None)
 
 
-def create_stats_by_school(df):
-    df_schools = get_school_stats(df)
-    df_schools_champs = get_school_stats(df, champs=True)
-    save_stats_by_school(df_schools, df_schools_champs)
+def build_stats_by_school(df):
+    df_schools = _calculate_school_stats(df)
+    df_schools_champs = _calculate_school_stats(df, champs=True)
+    _save_stats_by_school(df_schools, df_schools_champs)
