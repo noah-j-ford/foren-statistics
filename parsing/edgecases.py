@@ -21,20 +21,20 @@ _SSTATS = S_COLS + ['CumeS', 'RecipsS', 'CumeST', 'RecipsST', 'SemiSec', 'SemiRd
 
 _OID_DICT = {
     '24-25': {
-        'D135OID': {'Finals': '1, 1, 1', 'CumeF': 3,'RecipsF': 3,'FinalResult': '1 (X)'},
-        'I118OID': {'Finals': '2, 2, 2', 'CumeF': 6, 'RecipsF': 1.5, 'FinalResult': '2 (X)'},
-        'H107OID': {'Finals': '3, 3, 3', 'CumeF': 9, 'RecipsF': 1, 'FinalResult': '3 (X)'},
-        'H102OID': {'Finals': '4, 4, 4', 'CumeF': 12, 'RecipsF': 0.75, 'FinalResult': '4 (X)'},
-        'Z110OID': {'Finals': '1, 3, 1', 'CumeF': 5, 'RecipsF': 2.33, 'FinalResult': '1 (Y)'},
-        'J105OID': {'Finals': '4, 1, 2', 'CumeF': 7, 'RecipsF': 1.75, 'FinalResult': '2 (Y)'},
-        'AK107OID': {'Finals': '3, 2, 3', 'CumeF': 8, 'RecipsF': 1.17, 'FinalResult': '3 (Y)'},
-        'Z105OID': {'Finals': '2, 4, 4', 'CumeF': 10, 'RecipsF': 1, 'FinalResult': '4 (Y)'},
+        'D135': {'F1': 1, 'F2': 1, 'F3': 1, 'CumeF': 3,'RecipsF': 3,'FinalResult': '1 (X)'},
+        'I118': {'F1': 2, 'F2': 2, 'F3': 2, 'CumeF': 6, 'RecipsF': 1.5, 'FinalResult': '2 (X)'},
+        'H107': {'F1': 3, 'F2': 3, 'F3': 3, 'CumeF': 9, 'RecipsF': 1, 'FinalResult': '3 (X)'},
+        'H102': {'F1': 4, 'F2': 4, 'F3': 4, 'CumeF': 12, 'RecipsF': .75, 'FinalResult': '4 (X)'},
+        'Z110': {'F1': 1, 'F2': 3, 'F3': 1, 'CumeF': 5, 'RecipsF': 2.33, 'FinalResult': '1 (Y)'},
+        'J105': {'F1': 4, 'F2': 1, 'F3': 2, 'CumeF': 7, 'RecipsF': 1.75, 'FinalResult': '2 (Y)'},
+        'AK107':{'F1': 3, 'F2': 2, 'F3': 3, 'CumeF': 8, 'RecipsF': 1.17, 'FinalResult': '3 (Y)'},
+        'Z105': {'F1': 2, 'F2': 4, 'F3': 4, 'CumeF': 10, 'RecipsF': 1, 'FinalResult': '4 (Y)'},
     },
     '25-26': {
-        'T101OID': {'Finals': '1, 2, 1', 'CumeF': 4, 'RecipsF': 2.5, 'FinalResult': '1 (X)'},
-        'AA109OID': {'Finals': '2, 1, 2', 'CumeF': 5, 'RecipsF': 2, 'FinalResult': '2 (X)'},
-        'SS131OID': {'Finals': '3, 4, 3', 'CumeF': 10, 'RecipsF': 0.92, 'FinalResult': '3 (X)'},
-        'GG101OID': {'Finals': '4, 3, 4', 'CumeF': 11, 'RecipsF': 0.83, 'FinalResult': '4 (X)'},
+        'T101': {'F1': 1, 'F2': 2, 'F3': 1, 'CumeF': 4, 'RecipsF': 2.5, 'FinalResult': '1 (X)'},
+        'AA109': {'F1': 2, 'F2': 1, 'F3': 2, 'CumeF': 5, 'RecipsF': 2, 'FinalResult': '2 (X)'},
+        'SS131': {'F1': 3, 'F2': 4, 'F3': 3, 'CumeF': 10, 'RecipsF': 0.92, 'FinalResult': '3 (X)'},
+        'GG101': {'F1': 4, 'F2': 3, 'F3': 4, 'CumeF': 11, 'RecipsF': 0.83, 'FinalResult': '4 (X)'},
     },
 }
 
@@ -66,14 +66,14 @@ _INF_DICT = {
 }
 
 
-def _correct_oid_finalresult(x):
-    """Formats an OID 'rank_break' string into a placement label with section suffix."""
+def _convert_oid_final_result(x) -> str:
+    """Formats a 'rank_break' string back into a placement label with section suffix."""
     replacements = {'1': '', '2': ' (X)', '3': ' (Y)', '4': ' (Z)'}
     final_rd_rk, break_value = x.split('_')
     return final_rd_rk + replacements[break_value]
 
 
-def _parse_df_finals(df):
+def _parse_finals(df):
     """Parses finals rows by event, standardizes column schemas, and formats OID placements."""
     df = util.drop_headers(df, 'Final round').reset_index(drop=True)
     frames = []
@@ -98,7 +98,7 @@ def _parse_df_finals(df):
                 + '_'
                 + df_event['Break'].fillna(0).astype(int).astype(str)
             )
-            df_event['FinalResult'] = oid_keys.apply(_correct_oid_finalresult)
+            df_event['FinalResult'] = oid_keys.apply(_convert_oid_final_result)
 
         frames.append(df_event.reindex(columns=_COLS))
 
@@ -106,17 +106,17 @@ def _parse_df_finals(df):
     return df_finals.apply(util.safe_to_numeric)
 
 
-def _calculate_semi_sections(df):
+def _parse_semi_sections(df) -> pd.Series:
     """Assigns sequential section letters ('A', 'B', ...) per event based on round headers."""
     is_header = df[0].astype(str).str.endswith(' round')
     sec_nums = is_header.groupby(df['Event']).cumsum()
     return (sec_nums + 64).map(chr)
 
 
-def _parse_df_semis(df):
+def _parse_semis(df):
     """Cleans semifinal rows, assigns headers and numeric types, and ranks within each section."""
     df = df.reset_index(drop=True)
-    df['SemiSec'] = _calculate_semi_sections(df)
+    df['SemiSec'] = _parse_semi_sections(df)
 
     df = df.dropna(axis=1, how='all')
     df = util.drop_headers(df, 'Semifinal round')
@@ -149,7 +149,7 @@ def _parse_df_semis(df):
     return df
 
 
-def _calculate_break_codes(df):
+def _parse_break_codes(df):
     """Extracts section round headers from column 0 and maps them to numeric break codes."""
     col0 = df[0].astype(str)
     round_headers = col0.where(col0.str.endswith(' round')).ffill().str.removesuffix(' round')
@@ -157,7 +157,7 @@ def _calculate_break_codes(df):
     return round_headers.map(_BREAKS)
 
 
-def _parse_df_elim(df, sheet, tournament_name):
+def _parse_elims(df, sheet, tournament_name):
     """Cleans raw elimination rows, assigns event and break codes, and splits finals/semis."""
     df = util.drop_headers(df, 'Elimination round results').reset_index(drop=True)
     df['Event'] = util.create_event_column_list(df, tournament_name)
@@ -165,63 +165,65 @@ def _parse_df_elim(df, sheet, tournament_name):
 
     df = util.drop_headers(df, tournament_name)
     df = util.drop_nan_rows(df, 0)
-    df['Break'] = _calculate_break_codes(df)
+    df['Break'] = _parse_break_codes(df)
 
-    df_finals = _parse_df_finals(df[df['Break'] == 1].copy())
-    df_semis = _parse_df_semis(df[df['Break'] == 5].copy())
+    df_finals = _parse_finals(df[df['Break'] == 1].copy())
+    df_semis = _parse_semis(df[df['Break'] == 5].copy())
     return df_finals, df_semis
 
 
-def _append_semi_and_finals_data(df, df_finals, df_semis):
-    """Merges finals and semifinal stats onto prelim entries by Code and Event."""
-    for temp in [df, df_finals, df_semis]:
-        temp['Event'] = temp['Event'].astype(str).str.upper()  # "INF" was converted to infinity
-
-    df['ID'] = df['Code'] + df['Event']
-    df = df.merge(df_finals[['Code', 'Event'] + _FSTATS], on=['Code', 'Event'], how='left')
-    df = df.merge(df_semis[['Code', 'Event'] + _SSTATS], on=['Code', 'Event'], how='left')
-    return df
-
-
-def build_elim_dataframes(df, sheet, tournament_name):
+def split_elim_tables(df, sheet, tournament_name) -> pd.DataFrame:  # tuple(pd.DF x3 too long)
     """Splits prelim and elimination sections if an elim header exists, processing elims."""
     if 'Elimination round results' not in df[0].values:
         return df, None, None
-
+    
     idx = df[0].to_list().index('Elimination round results') - 2
     df_prelim = df.iloc[:idx].dropna(axis=1, how='all')
-    df_finals, df_semis = _parse_df_elim(df.iloc[idx:], sheet, tournament_name)
+    df_finals, df_semis = _parse_elims(df.iloc[idx:], sheet, tournament_name)
     return df_prelim, df_finals, df_semis
 
 
-def _handle_oids(df):
-    """Applies manual OID overrides from _OID_DICT[YEAR] by ID and drops the ID column."""
-    for code, data in _OID_DICT[YEAR].items():
+def _correct_oid_results(df) -> pd.DataFrame:
+    """Applies manual OID overrides from _OID_DICT[YEAR] by Code + Event"""
+    is_oid = df['Event'] == 'OID'
+    for code, data in _OID_DICT.get(YEAR, {}):  # TODO: .get not fully implemented yet
+        mask = is_oid & (df['Code'] == code)
         for variable, value in data.items():
             df[variable] = df[variable].astype(object)
-            df.loc[df['ID'] == code, variable] = value
-    return df.drop(columns=['ID'])
+            df.loc[mask, variable] = value
+    return df
 
 
-def attach_elim_data(df, df_finals, df_semis):
-    """Attaches elim rounds, formats F1-F5 into a comma-separated string, and renames columns."""
-    df = _append_semi_and_finals_data(df, df_finals, df_semis)
+def _convert_elims_to_raw_format(df) -> pd.DataFrame:
+    """Squashes F1-F5 into a 'Finals' string and restores raw column names, so elim rows pass 
+    through canonicalization like any other results."""
     finals_str = df[F_COLS].fillna(0).astype(int).astype(str).agg(', '.join, axis=1)
     df['Finals'] = finals_str.replace('0, 0, 0, 0, 0', np.nan)
-
     df = df.drop(columns=F_COLS)
-    df = _handle_oids(df)
     return df.rename(columns={'CumeF': 'Rank', 'RecipsF': 'Recips', 'FinalResult': 'Finals.1'})
 
 
-def handle_lsw_duo_prelims(df):
+def attach_elim_data(df, df_finals, df_semis) -> pd.DataFrame:
+    """Merges finals and semifinal results onto prelim rows by Code and Event."""
+    for temp in [df, df_finals, df_semis]:
+        temp['Event'] = temp['Event'].astype(str).str.upper()  # "INF" was converted to infinity
+    df = (
+        df
+        .merge(df_finals[['Code', 'Event'] + _FSTATS], on=['Code', 'Event'], how='left')
+        .merge(df_semis[['Code', 'Event'] + _SSTATS], on=['Code', 'Event'], how='left')
+    )
+    df = _correct_oid_results(df)
+    return _convert_elims_to_raw_format(df)
+
+
+def correct_lsw_duo_prelims(df) -> pd.DataFrame:
     """Adjusts DUO prelim placements above 24 by subtracting the 24 duet entries."""
     is_duo_over_24 = (df['Event'] == 'DUO') & (df['PrelimResult'] > 24)
     df.loc[is_duo_over_24, 'PrelimResult'] -= 24
     return df
 
 
-def handle_nat_quals_info_semis(df):
+def correct_nat_quals_info_semis(df) -> pd.DataFrame:
     """Overwrites NQ_N INF semi/elim values for competitors listed in _INF_DICT."""
     mask = (df['Tournament'] == 'NQ_N') & (df['Event'] == 'INF') & df['Competitor'].isin(_INF_DICT)
     for competitor, data in _INF_DICT.items():

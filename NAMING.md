@@ -2,7 +2,7 @@
 
 All function names begin with a verb, and that verb carries significance. 
 
-They're grouped into 7 major categories. 3-5 take and return dfs, so they can be `.pipe()`d.
+They're grouped into 7 major categories. 3, 4, and 5* take and return dfs, so they can be `.pipe()`d.
 
 ## [1] Orchestration
 
@@ -15,8 +15,9 @@ They're grouped into 7 major categories. 3-5 take and return dfs, so they can be
 - `write_`: puts content into an already-open writer or sheet without creating the file
 - `load_`: reads from disk
 - `scrape_`: reads from the web
+- `format_`: presentation only (rounding, display renames, header rows) prior to a `save_`
 
-## [3] Semantic transforms (same data in and out, values change)
+## [3] Cell Rewrites
 
 Takes DataFrame, returns DataFrame
 
@@ -24,9 +25,9 @@ Takes DataFrame, returns DataFrame
 - `standardize_`: maps variant values to a canonical form using a lookup or rules
 - `clean_`: strips junk without changing meaning (whitespace, speaker points, suffixes)
 - `convert_`: changes shape or representation of data that is already clean (wide to long, per-judge to per-room, dtypes)
-- `format_`: presentation only (rounding, display renames, header rows) prior to a `save_`
+- `rename_`: changes labels
 
-## [4] Structural edits (shape changes, values don't)
+## [4] Table Layout
 
 Takes DataFrame, returns DataFrame
 
@@ -38,11 +39,10 @@ Takes DataFrame, returns DataFrame
 - `filter_`: names what is kept
 - `move_`: reorders columns
 - `sort_`: reorders rows
-- `rename_`: changes labels
 - `split_`: divides one column into several
 - `combine_`: combines several columns into one
 
-## [5] Computation (creates information that wasn't there)
+## [5] Data Computation
 
 Takes DataFrame, returns Series
 
@@ -52,13 +52,7 @@ Takes DataFrame, returns Series
 - `classify_`: turns a value into a label, often as a category or flag (tiers, break types, bid levels)
     - If a *category* or *yes/no flag* decided by a rule was computed for the column, use `classify_`.
 
-## [6] Queries
-
-- `get_`: cheaply returns something that already exists; does not compute stats
-- `find_`: searches for a position or an item
-- `is_` / `has_`: boolean predicates
-
-## [7] Mutation
+## [6] Mutation
 
 Take object and mutates in-place, return None or the object
 
@@ -67,6 +61,12 @@ Take object and mutates in-place, return None or the object
 - `update_`: changes state based on its current value (incrementing counts, adjusting Elo ratings, appending to histories).
 - `correct_`: overwrites known-wrong data with known-right data, such as manual overrides and tournament quirks
     - A `correct_` is inherently a `set_` or an `update_`, but the term is used to specify that it is *fixing* something
+
+## [7] Queries
+
+- `get_`: cheaply returns something that already exists; does not compute stats
+- `find_`: searches for a position or an item
+- `is_` / `has_`: boolean predicates
 
 # Git commit system:
 

@@ -25,7 +25,7 @@ warnings.filterwarnings('ignore')
 #### Raw format to flattened form
 # =============================================================================
 
-def division_text_in_prelim_column(df):
+def _has_division_text_in_prelim_column(df) -> bool:
     """
     Checks if first value in the 'Prelims' column is actually a 'Novice'/'Varsity' string
     """
@@ -38,7 +38,7 @@ def division_text_in_prelim_column(df):
 def insert_div_column(df):
     new_df = pd.DataFrame()
     for event_name, df_event in df.groupby('Event'):
-        if division_text_in_prelim_column(df_event):
+        if _has_division_text_in_prelim_column(df_event):
             column_names = df_event.columns.to_list()[:-2]
             column_names.insert(3, 'Division')
             column_names = column_names[:-1]
@@ -123,7 +123,7 @@ def flatten_raw_dataframe(df, sheet):
     df = util.drop_speechwire_rows(df)
     division_header = locate_division_header(df, tournament_name)
 
-    df, df_finals, df_semis = edg.build_elim_dataframes(df, sheet, tournament_name)
+    df, df_finals, df_semis = edg.split_elim_tables(df, sheet, tournament_name)
 
     event_column_list = util.create_event_column_list(df, tournament_name)
     df.columns = df.iloc[2, :].to_list()
@@ -264,7 +264,7 @@ def define_prelim_rank_columns(df):
     return df
 
 
-def drop_irrelevant_columns(df):
+def drop_irrelevant_columns(df):  # move to utils as generalizable drop_columns(df, cols)
     for column in ['Spkr.', 'Spkr..1', 'Prelim', 'Prelim.1', 'Prelim.2', 'PrelimsC', 'Finals.1',
                    '1s', '2s', '3s', '1s.1', '2s.1', '3s.1', 'Playoff',  'Drop B/W',
                    'Opp. Avg', 'Opp. Avg..1', 'Opps..1']:
@@ -405,7 +405,7 @@ def add_prelim_result(df):
             event_name = row['Event']
             data.append(prelim_result)
         else:
-            if row['Event'] == event_name:  #it's still the same event
+            if row['Event'] == event_name:  # it's still the same event
                 prelim_result += 1
             else:
                 event_name = row['Event']
@@ -415,7 +415,7 @@ def add_prelim_result(df):
     return df
 
 
-def fix_finalresult(df):
+def _correct_finalresult(df):
     df['FinalResult'] = (
         df['FinalResult']
         .where(df['FinalResult'] != 'PrelimResult', df['PrelimResult'])
@@ -460,8 +460,8 @@ def canonicalize_flattened_dataframe(df, sheet):
     df = create_break_columns(df)
     df = add_prelim_result(df)
     if sheet == 'LSW':
-        df = edg.handle_lsw_duo_prelims(df)
-    df = fix_finalresult(df)
+        df = edg.correct_lsw_duo_prelims(df)
+    df = _correct_finalresult(df)
     
     df = drop_irrelevant_columns(df)
     df = rename_columns(df)
@@ -475,7 +475,7 @@ def clean_canonical_dataframe(df):
     df.replace('W', np.nan, inplace=True)
     df = df.apply(util.safe_to_numeric)
     if YEAR == '25-26':
-        df = edg.handle_nat_quals_info_semis(df)
+        df = edg.correct_nat_quals_info_semis(df)
     return df
 
 
