@@ -122,53 +122,6 @@ def convert_to_section_by_room(df):
     return df_judge.reindex(columns=column_order)
 
 
-# def convert_to_section_by_room(df):
-#     # Maximum judges in one room is 5, so J2 through J5, NOT J6.
-#     data = util.create_container(J_COLS[1:-1] + JC_COLS[1:-1])
-#     df_judge = df[df.isna().sum(axis=1) < 7].reset_index(drop=True)
-#     for i, row in df.iterrows():
-#         nans = sum(df.iloc[i].isna())
-#         if nans <= 6: #6+ NaNs mean it's a blank row, 6 is the minimum. Trust me.
-#             nan_counter = {1:0,2:0,3:0,4:0}
-#             for item in nan_counter:
-#                 try:
-#                     nan_counter[item] = sum(df.iloc[i+item].isna())
-#                 except IndexError:
-#                     pass
-#             #5 Judge round
-#             if all(nan_counter[i] >= 6 for i in [1, 2, 3, 4]):
-#                 for j in range(1, 5):  # J2 through J5
-#                     data[f'J{j+1}'].append(df['J1'][i+j])
-#                     data[f'JC{j+1}'].append(df['JC1'][i+j])
-#             #3 judges in round (row with data is followed by 2 nan rows (2 more judges))
-#             elif all(nan_counter[i] >= 6 for i in [1, 2]):
-#                 data['J2'].append(df['J1'][i+1])
-#                 data['JC2'].append(df['JC1'][i+1])
-#                 data['J3'].append(df['J1'][i+2])
-#                 data['JC3'].append(df['JC1'][i+2])
-#                 for column in ['J4','JC4','J5','JC5']:
-#                     data[column].append(np.nan)
-#             #2 judges in round (row with data followed by one nan row but the next is not)
-#             elif nan_counter[1] >= 6:
-#                 data['J2'].append(df['J1'][i+1])
-#                 data['JC2'].append(df['JC1'][i+1])
-#                 for column in ['J3','JC3','J4','JC4','J5','JC5']:
-#                     data[column].append(np.nan)
-#             else:
-#                 for column in ['J2','JC2','J3','JC3','J4','JC4','J5','JC5']:
-#                     data[column].append(np.nan)
-#     for column in data:
-#         try:
-#             df_judge[column] = data[column]
-#         except ValueError:
-#             input(column)
-#     df_judge['JudgeCount'] = df_judge[J_COLS[:-1]].apply(lambda row: row.count(), axis=1)
-#     column_order = (['Tournament','Event','Round','Sect.','JudgeCount'] + 
-#                     JC_COLS[:-1] + J_COLS[:-1] + SP_COLS)
-#     df_judge = df_judge.reindex(columns=column_order)
-#     return df_judge
-
-
 def standardize_judge_names(df):
     df['J1'] = df['J1'].apply(std.standardize_name)
     return df
