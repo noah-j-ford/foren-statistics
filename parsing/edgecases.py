@@ -186,7 +186,7 @@ def split_elim_tables(df, sheet, tournament_name) -> pd.DataFrame:  # tuple(pd.D
 def _correct_oid_results(df) -> pd.DataFrame:
     """Applies manual OID overrides from _OID_DICT[YEAR] by Code + Event"""
     is_oid = df['Event'] == 'OID'
-    for code, data in _OID_DICT.get(YEAR, {}):  # TODO: .get not fully implemented yet
+    for code, data in _OID_DICT.get(YEAR, {}).items():
         mask = is_oid & (df['Code'] == code)
         for variable, value in data.items():
             df[variable] = df[variable].astype(object)

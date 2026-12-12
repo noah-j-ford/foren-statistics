@@ -1,5 +1,5 @@
 # Base pipeline settings
-YEAR = '25-26'
+YEAR = '26-27'
 MOST_RECENT_TOURNAMENT = 'A4'
 NO_OID_FLAG = False
 SAVE_H2H_PRELIM_SHEETS = True

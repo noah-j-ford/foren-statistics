@@ -13,7 +13,7 @@ def update_4n6():
     with stages.stage('Getting competitor stats...'):
         stats_by_competitor = competitors.create_stats_by_competitor(results_by_entry)
     with stages.stage('Getting school stats...'):
-        schools.create_stats_by_school(results_by_entry)
+        schools.build_stats_by_school(results_by_entry)
     with stages.stage('Getting tournament stats...'):
         tournaments.create_stats_by_tournament(results_by_entry)
 
