@@ -23,7 +23,7 @@ def calculate_entry_sizes(df):
     return df
 
 
-def calculate_earned_nietoc_bids(df):
+def _classify_earned_nietoc_bids(df):
     bid_level = df['EntrySize'].apply(util.get_nietoc_bid_level)
     earned_bid = (
         df['Event'].isin(NIETOC_EVENTS)
@@ -147,7 +147,7 @@ def get_expanded_stats(df):
         df
         .pipe(create_champs_placement_for_depthchart)
         .pipe(calculate_entry_sizes)
-        .pipe(calculate_earned_nietoc_bids)
+        .pipe(_classify_earned_nietoc_bids)
         .pipe(sort_competitors_by_tournament)
         .pipe(get_competitor_stats_by_event)
     )
