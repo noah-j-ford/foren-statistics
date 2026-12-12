@@ -15,7 +15,7 @@ from reports.timing import progress
 _EVENTS = EVENT_LIST + ['Group', 'PA', 'Interp']
 
 
-def _calculate_event_group_stats(data, school_name):
+def _calculate_event_group_stats(data: dict, school_name: str):
     data[school_name]['LP'] = (
         data[school_name]['EXT'] +
         data[school_name]['IMP']
@@ -41,7 +41,7 @@ def _calculate_event_group_stats(data, school_name):
     return data
 
 
-def _pooled_ranks(frame, cols):
+def _pooled_ranks(frame: pd.DataFrame, cols: list):
     """Flatten the rank columns into one float array with NaNs dropped."""
     ranks = frame[cols].to_numpy(dtype=float).ravel()
     return ranks[~np.isnan(ranks)]
