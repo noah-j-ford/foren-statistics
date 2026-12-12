@@ -21,7 +21,7 @@ def safe_to_numeric(col):
         return col
 
 
-def create_container(columns):
+def initialize_container(columns):
     data = {}
     for c in columns:
         data[c] = []
