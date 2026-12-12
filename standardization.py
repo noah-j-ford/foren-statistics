@@ -81,6 +81,8 @@ _NOVICE = re.compile(r"\bnovice\b|\bnov\b|^n (?=\S)")
 
 _UNMATCHED_EVENTS = set()
 
+_MC_NAME = re.compile(r"\bMc([a-z])")
+
 
 def _normalize_event_text(name):
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", name.lower())).strip()
@@ -140,7 +142,10 @@ class Standardizer:
 
     def standardize_name(self, name):
         """Standardizes the name of a competitor, judge, or OID"""
-        return self.names.get(name, name)
+        name = self.names.get(name, name)
+        if not isinstance(name, str):  # e.g., NaN from a blank cell
+            return name
+        return _MC_NAME.sub(lambda m: "Mc" + m.group(1).upper(), name)
 
     def standardize_school_name(self, name):
         """Standardizes a school name."""
