@@ -67,10 +67,10 @@ def _summarize_schools(df, champs=False):
 
 
 def _save_stats_by_school(df_schools, df_schools_champs):
-    """Writes the Prelims and Champs school tables to Code/Stats by School.xlsx."""
+    """Writes the Prelims and Champs school tables to Stats by School.xlsx."""
     df_schools = util.add_header_row(df_schools)
     df_schools_champs = util.add_header_row(df_schools_champs)
-    with pd.ExcelWriter(ROOT + r'\Code\Stats by School.xlsx', engine='xlsxwriter') as writer:
+    with pd.ExcelWriter(ROOT + r'\Stats by School.xlsx', engine='xlsxwriter') as writer:
         write_sheet(writer, df_schools, "Prelims", "school_stats", index=False, header=None)
         write_sheet(writer, df_schools_champs, "Champs", "school_stats", index=False, header=None)
 
