@@ -8,19 +8,20 @@ from tqdm import tqdm
 from config import TIMINGS_PATH
 
 TIMINGS = Path(TIMINGS_PATH)
-STAGE_NAMES = ['Parsing results...',
-               'Getting competitor stats...',
-               'Getting school stats...',             # N/A progress
-               'Getting tournament stats...',         # N/A progress
-               'Parsing raw sections...',
-               'Attaching sections to entries...',
-               'Creating sections by judge...',
-               'Getting stats by judge...',
-               'Simulating head-to-heads...',
-               'Creating elo sections by room...',
-               'Running full Elo simulations...',
-               'Creating the depth chart...',         # N/A progress
-               ]
+STAGE_NAMES = [
+    'Parsing results...',
+    'Getting competitor stats...',
+    'Getting school stats...',
+    'Getting tournament stats...',
+    'Parsing raw sections...',
+    'Attaching sections to entries...',
+    'Creating sections by judge...',
+    'Getting stats by judge...',
+    'Simulating head-to-heads...',
+    'Creating elo sections by room...',
+    'Running full Elo simulations...',
+    'Creating the depth chart...',
+]
 
 OVERALL_TOTAL = 1000
 
