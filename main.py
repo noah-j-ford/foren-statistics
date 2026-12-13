@@ -15,7 +15,7 @@ def update_4n6():
     with stages.stage('Getting school stats...'):
         schools.build_stats_by_school(results_by_entry)
     with stages.stage('Getting tournament stats...'):
-        tournaments.create_stats_by_tournament(results_by_entry)
+        tournaments.build_stats_by_tournament(results_by_entry)
 
     #### PARSE SECTIONS
     with stages.stage('Parsing raw sections...'):

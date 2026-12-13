@@ -10,7 +10,8 @@ from config import YEAR, ROOT, EVENT_LIST, TOURNAMENTS
 from reports.timing import progress
 
 
-def get_tournament_stats(df):
+def _summarize_tournaments(df):
+    """Aggregates entries into one row per tournament of school, competitor, and event counts."""
     data = {}
     for tournament_name, df_tournament in progress(df.groupby('Tournament')):
         event_counts = df_tournament['Event'].value_counts()
@@ -26,6 +27,6 @@ def get_tournament_stats(df):
     return pd.DataFrame(data).transpose().sort_values(['Order'])
 
 
-def create_stats_by_tournament(df):
-    df_tournaments = get_tournament_stats(df)
+def build_stats_by_tournament(df):
+    df_tournaments = _summarize_tournaments(df)
     df_tournaments.to_excel(ROOT + r'\Stats by Tournament.xlsx')
