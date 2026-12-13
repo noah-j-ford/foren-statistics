@@ -8,7 +8,7 @@ Creates:
 import pandas as pd
 import numpy as np
 import utils as util
-from config import ROOT, EVENT_LIST
+from config import ROOT, EVENT_LIST, P_COLS, F_COLS
 from formatting import write_sheet
 from reports.timing import progress
 
@@ -36,11 +36,9 @@ def _combine_ranks(df, cols):
 
 def _summarize_schools(df, champs=False):
     """Aggregates entries into one row per school of overall and per-event mean ranks."""
+    rank_cols = F_COLS if champs else P_COLS
     if champs:
         df = df[df['Break'] == 1]  # filter BEFORE grouping
-        rank_cols = ['F1', 'F2', 'F3', 'F4', 'F5']
-    else:
-        rank_cols = ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']
     data = {}
     for school_name, df_school in progress(df.groupby('Tm')):
         row = {}
