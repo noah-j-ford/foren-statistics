@@ -102,7 +102,7 @@ def calculate_h2h_data_sheets(event_name, section_choice, data, prelim_data):
 def add_headers(data_sheets):
     header = pd.DataFrame(data_sheets['Wins'].columns).T
     header.columns = data_sheets['Wins'].columns
-    for sheet in ['WinPct','Net','Meetings','Wins']:
+    for sheet in H2H_SHEETS:
         data_sheets[sheet] = pd.concat([header, data_sheets[sheet]], axis=0)
     return data_sheets
 
