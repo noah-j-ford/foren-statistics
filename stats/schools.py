@@ -76,6 +76,7 @@ def _save_stats_by_school(df_schools, df_schools_champs):
 
 
 def build_stats_by_school(df):
+    """Builds Stats by Tournament.xlsx from Results by Entry and saves the table."""
     df_schools = _summarize_schools(df)
     df_schools_champs = _summarize_schools(df, champs=True)
     _save_stats_by_school(df_schools, df_schools_champs)
