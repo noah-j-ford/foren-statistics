@@ -28,5 +28,6 @@ def _summarize_tournaments(df):
 
 
 def build_stats_by_tournament(df):
+    """Builds Stats by Tournament.xlsx from Results by Entry and returns the table."""
     df_tournaments = _summarize_tournaments(df)
     df_tournaments.to_excel(ROOT + r'\Stats by Tournament.xlsx')
